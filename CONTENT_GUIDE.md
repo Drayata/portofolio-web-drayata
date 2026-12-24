@@ -25,6 +25,7 @@ Search for `TODO: replace before launch` to find launch-blocking placeholders. D
 | Project cards and case studies | `projects` |
 | Skills matrix | `skills` |
 | Learning/experience timeline | `timeline` |
+| Certificates | `certifications` |
 | Site title, description, and domain | `seo` |
 
 ## Add a project
@@ -33,7 +34,7 @@ Search for `TODO: replace before launch` to find launch-blocking placeholders. D
 2. Give it a unique URL-safe `slug`.
 3. Fill every required field defined by `Project` in `src/types/portfolio.ts`.
 4. Use `null` for unavailable `liveUrl` or `sourceUrl`; the interface will hide that action.
-5. Select an existing `accent` and `preview`, or add a new visual variant in `src/components/projects/project-visual.tsx` and its styles in `src/app/globals.css`.
+5. Select an existing `preview`, or add a new visual in `src/components/projects/project-visual.tsx`, its styles in `src/app/globals.css`, and a matching `public/orbit/<preview>.webp` for the hero ring.
 6. Run the quality-gate commands in the README. The route is generated automatically.
 
 ## Add project images
@@ -42,15 +43,17 @@ Place optimized WebP or AVIF files in `public/projects/<project-slug>/`. Add an 
 
 The starter portfolio intentionally uses lightweight, code-built UI compositions because real screenshots were not provided.
 
-## Replace the monogram with a portrait
+## Add your portrait
 
-1. Add an optimized portrait under `public/profile/`.
-2. In `src/components/sections/about.tsx`, replace the `.avatar` content with `next/image`.
-3. Keep the container aspect ratio, provide an accurate alt description, and set `sizes` for the responsive layout.
-4. Remove the no-longer-used abstract avatar styles after checking mobile and desktop crops.
+1. Add an optimized portrait (4:5 works best) under `public/profile/`.
+2. Set `profile.imageUrl` to its path, for example `/profile/indra.webp`. The About page then shows it instead of the monogram.
+
+To show yourself inside the hero orbit as well, export a cut-out photo with a transparent background, put it under `public/profile/`, and set `profile.heroImageUrl`. Without it the orbit shows a stone sphere.
 
 Do not use a generated or stock face as a substitute for Indra’s portrait.
 
-## Update the résumé
+## Add certificates
 
-The résumé reads from the same `profile`, `projects`, `skills`, and `socialLinks` data as the main site. Update those values first. Adjust the curated résumé layout in `src/app/resume/page.tsx` only when adding a new section such as verified professional experience. Use the browser’s **Print / Save as PDF** action and review both A4 and Letter previews before sharing.
+1. Put certificate images in `public/certifications/`.
+2. Replace the placeholder entries in `certifications` with real ones: `title`, `issuer`, `issuedAt`, `imageUrl` (for example `/certifications/file.webp`), and `credentialUrl`.
+3. Leave `credentialUrl` empty to hide the “Verify credential” link.

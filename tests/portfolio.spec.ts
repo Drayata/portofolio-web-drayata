@@ -6,15 +6,41 @@ const projectRoutes = [
   "/projects/focusflow-productivity-app",
 ];
 
-test("homepage exposes recruiter-critical content and working copy action", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+const pages = ["/", "/about", "/certifications"];
+
+test("projects page opens case studies from anywhere on the card", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Indra Surya Adinata");
   await expect(page.locator("#work article")).toHaveCount(3);
   await expect(page.getByRole("link", { name: /View case study/i })).toHaveCount(3);
-  await expect(page.getByRole("link", { name: /Live project/i })).toHaveCount(0);
+  await page.locator("#work article").first().click({ position: { x: 60, y: 60 } });
+  await expect(page).toHaveURL(projectRoutes[0]);
+  await page.locator("main").getByRole("link", { name: "All projects" }).first().click();
+  await expect(page).toHaveURL("/");
+});
+
+test("primary navigation reaches all three pages and marks the current one", async ({ page }) => {
+  const issues: string[] = [];
+  page.on("console", (message) => {
+    if (["error", "warning"].includes(message.type())) issues.push(message.text());
+  });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Primary navigation" });
+  for (const [label, url] of [["About", "/about"], ["Certifications", "/certifications"], ["Projects", "/"]]) {
+    await nav.getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(url);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText(label);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  }
+  expect(issues).toEqual([]);
+});
+
+test("about page has contact actions without template links", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/about");
   await page.getByRole("button", { name: /^Copy /i }).click();
   await expect(page.getByText("Email address copied to clipboard.")).toBeAttached();
+  await expect(page.locator('.social-row a[href*="USERNAME"]')).toHaveCount(0);
 });
 
 for (const route of projectRoutes) {
@@ -26,10 +52,9 @@ for (const route of projectRoutes) {
   });
 }
 
-test("resume and custom 404 render", async ({ page }) => {
+test("old resume URL redirects and custom 404 renders", async ({ page }) => {
   await page.goto("/resume");
-  await expect(page.getByRole("heading", { name: "Indra Surya Adinata" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Print / Save as PDF" })).toBeVisible();
+  await expect(page).toHaveURL("/about");
   await page.goto("/projects/not-a-real-project");
   await expect(page.getByRole("heading", { name: "This route is outside the map." })).toBeVisible();
 });
@@ -58,14 +83,14 @@ for (const viewport of [
   { width: 1024, height: 900 },
   { width: 1440, height: 1000 },
 ]) {
-  test(`homepage visual surface at ${viewport.width}px`, async ({ page }, testInfo) => {
+  for (const path of [...pages, projectRoutes[0]]) test(`${path} visual surface at ${viewport.width}px`, async ({ page }, testInfo) => {
     const errors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
     });
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto(path);
     await page.evaluate(async () => { await document.fonts.ready; });
     const overflow = await page.evaluate(() => ({
       hasOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -76,22 +101,9 @@ for (const viewport of [
     }));
     expect(overflow, JSON.stringify(overflow.offenders)).toMatchObject({ hasOverflow: false });
     expect(errors).toEqual([]);
-    await page.screenshot({ path: testInfo.outputPath(`homepage-${viewport.width}.png`), fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`page-${viewport.width}.png`), fullPage: true });
   });
 }
-
-test("case study and resume visual surfaces", async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/projects/ruang-usaha-kita");
-  await page.evaluate(async () => { await document.fonts.ready; });
-  await page.screenshot({ path: testInfo.outputPath("case-study.png"), fullPage: true });
-  await page.goto("/resume");
-  await page.screenshot({ path: testInfo.outputPath("resume.png"), fullPage: true });
-  await page.emulateMedia({ media: "print" });
-  await expect(page.getByRole("button", { name: "Print / Save as PDF" })).toBeHidden();
-  await page.pdf({ path: testInfo.outputPath("resume-a4.pdf"), format: "A4", printBackground: true });
-});
 
 test("homepage exposes consistent site name and crawlable raster favicons", async ({ page, request }) => {
   await page.goto("/");
@@ -101,7 +113,7 @@ test("homepage exposes consistent site name and crawlable raster favicons", asyn
     links.map((link) => link.getAttribute("href")),
   );
   expect(iconHrefs).toEqual(expect.arrayContaining(["/icon-192.png", "/favicon.ico", "/apple-touch-icon.png"]));
-  for (const iconPath of ["/icon-192.png", "/favicon.ico", "/apple-touch-icon.png", "/icon.svg"]) {
+  for (const iconPath of ["/icon-192.png", "/favicon.ico", "/apple-touch-icon.png", "/icon.svg", "/opengraph-image.png"]) {
     expect((await request.get(iconPath)).status()).toBe(200);
   }
   const ldEntries = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>

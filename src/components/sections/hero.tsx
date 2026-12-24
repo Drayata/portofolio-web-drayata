@@ -1,61 +1,53 @@
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Award, UserRound } from "lucide-react";
 import Link from "next/link";
-import { getContent } from "@/lib/content";
-import Image from "next/image";
+import { OrbitScene, type OrbitLabel } from "@/components/ui/orbit-scene";
+import { profile, projects, skills } from "@/data/portfolio";
 
-export async function Hero() {
-  const profile = await getContent("profile");
+export function Hero() {
+  const labels = [0, 1, 2].flatMap<OrbitLabel>((index) => {
+    const project = projects[index];
+    const group = skills[index];
+    return [
+      ...(project ? [{ title: project.shortTitle || project.title, detail: project.stack.slice(0, 2).join(", "), kind: "project" as const }] : []),
+      ...(group ? [{ title: group.category, detail: group.items.slice(0, 2).join(", "), kind: "skill" as const }] : []),
+    ];
+  });
+
   return (
-    <section className="hero container" aria-labelledby="hero-title">
+    <section className="hero" aria-labelledby="hero-title">
       <div className="hero-copy">
-        <p className="eyebrow hero-eyebrow">{profile.eyebrow}</p>
         <h1 id="hero-title">
-          <span>Indra</span> Surya Adinata
+          <span>{profile.name}</span> <em>{profile.headline}</em>
         </h1>
-        <p className="hero-description">{profile.description}</p>
-        <div className="hero-actions">
-          <Link href="/#work" className="button button-primary">
-            View selected work <ArrowDown size={17} aria-hidden="true" />
-          </Link>
-          <Link href="/#contact" className="button button-secondary">
-            Contact me <ArrowRight size={17} aria-hidden="true" />
-          </Link>
+        <p>{profile.description}</p>
+        <div className="actions">
+          <a href="#work" className="button button-primary">View projects <ArrowDown size={16} aria-hidden="true" /></a>
+          <Link href="/about#contact" className="button button-secondary">Contact me</Link>
         </div>
       </div>
-      <div className="hero-art" aria-hidden="true">
-        <div className="orbit orbit-one">
-          <i />
-        </div>
-        <div className="orbit orbit-two">
-          <i />
-        </div>
-        <div className="core-mark">
-          {profile.imageUrl ? (
-            <Image
-              className="hero-image"
-              src={profile.imageUrl}
-              alt={`${profile.name} (Drayata), ${profile.role}`}
-              fill
-              sizes="(max-width: 768px) 32vw, 154px"
-              priority
-            />
-          ) : (
-            <>
-              <span>{profile.monogram}</span>
-              <small>WEB / 01</small>
-            </>
-          )}
-        </div>
-        <div className="node node-a" />
-        <div className="node node-b" />
-        <div className="node node-c" />
-        <span className="art-label label-a">INTERFACE</span>
-        <span className="art-label label-b">SYSTEMS</span>
-        <span className="art-label label-c">01.3079° S</span>
-      </div>
-      <a href="#profile-strip" className="scroll-cue">
-        <ArrowDown size={15} aria-hidden="true" />
-      </a>
+
+      <OrbitScene labels={labels} images={projects.slice(0, 3).map((project) => project.imageUrl || `/orbit/${project.preview}.webp`)} figureUrl={profile.heroImageUrl} />
+
+      <svg className="hero-lines" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M208 366C208 540 290 662 480 662" />
+        <path d="M1228 470C1228 600 1150 690 960 690" />
+      </svg>
+
+      <Link href="/about" className="hero-card hero-card-left">
+        <span className="hero-card-icon"><UserRound size={16} aria-hidden="true" /></span>
+        <b>Who I am</b>
+        <span>Background, skills, and contact.</span>
+        <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
+      <Link href="/certifications" className="hero-card hero-card-right">
+        <span className="hero-card-icon"><Award size={16} aria-hidden="true" /></span>
+        <b>Certifications</b>
+        <span>Courses and programs.</span>
+        <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
+
+      <p className="hero-note hero-note-left">{profile.availability}</p>
+      <p className="hero-note hero-note-right">{profile.location}<br />{profile.timezone}</p>
     </section>
   );
 }

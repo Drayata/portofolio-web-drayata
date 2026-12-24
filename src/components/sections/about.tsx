@@ -1,32 +1,23 @@
-import { ArrowUpRight, MapPin } from "lucide-react";
-import { getContent } from "@/lib/content";
-import { Reveal } from "@/components/ui/reveal";
-import { SectionHeading } from "@/components/ui/section-heading";
+import Image from "next/image";
+import { profile } from "@/data/portfolio";
 
-export async function About() {
-  const profile = await getContent("profile");
+export function About() {
   return (
-    <section id="about" className="section about-section container" aria-labelledby="about-heading">
-      <Reveal>
-        <SectionHeading id="about-heading" eyebrow="03 / About" title="Curiosity, made concrete." />
-      </Reveal>
+    <section className="container page" aria-labelledby="about-heading">
       <div className="about-grid">
-        <Reveal className="about-copy"><p>{profile.about}</p></Reveal>
-        <Reveal className="portrait-card">
-          <div className="avatar" aria-label={`Abstract monogram portrait for ${profile.name}`} role="img">
-            <span>ISA</span><i /><b>INDRA<br />SURYA<br />ADINATA</b>
-          </div>
-        </Reveal>
-        <Reveal className="about-details">
-          <div className="detail-card education-card">
-            <p className="eyebrow">Education</p><h3>{profile.education}</h3><span>Current degree program</span>
-          </div>
-          <div className="detail-card location-card">
-            <MapPin size={19} aria-hidden="true" /><div><p className="eyebrow">Location / timezone</p><h3>{profile.location}</h3><span>{profile.timezone}</span></div>
-          </div>
-          <div className="exploring-card"><p className="eyebrow">Currently exploring</p>{profile.exploring.map((item) => <p key={item}>{item}<ArrowUpRight size={15} aria-hidden="true" /></p>)}</div>
-        </Reveal>
+        <div>
+          <h1 id="about-heading" className="page-title">Curiosity, <em>made concrete.</em></h1>
+          <p className="about-text">{profile.about}</p>
+        </div>
+        <div className="portrait">
+          {profile.imageUrl ? <Image src={profile.imageUrl} alt={`Portrait of ${profile.name}`} fill sizes="(max-width: 767px) 100vw, 480px" preload /> : <span role="img" aria-label={`Monogram of ${profile.name}`}>{profile.monogram}</span>}
+        </div>
       </div>
+      <dl className="facts">
+        <div><dt>Education</dt><dd>{profile.education}</dd></div>
+        <div><dt>Based in</dt><dd>{profile.location}, {profile.timezone}</dd></div>
+        <div><dt>Exploring</dt><dd>{profile.exploring.join(", ")}</dd></div>
+      </dl>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import type {
-  MiniProject,
+  Certification,
   Profile,
   Project,
   SocialLink,
@@ -15,8 +15,7 @@ export const profile: Profile = {
   location: "Indonesia",
   timezone: "Western Indonesia Time (UTC+7)",
   availability: "Open to internship and junior web development opportunities",
-  eyebrow: "Web Developer · Indonesia",
-  headline: "Indra Surya Adinata",
+  headline: "builds for the web.",
   description:
     "I turn ideas into responsive, accessible, and reliable web products—with equal attention to interface details and the engineering behind them.",
   email: "indra.suryaadinata@gmail.com",
@@ -24,8 +23,10 @@ export const profile: Profile = {
     "I’m an Informatics Engineering student at Universitas Jenderal Soedirman who enjoys turning open-ended problems into clear, structured products. I learn best by building: mapping a user flow, shaping the interface, then working through the data and implementation details that make it dependable. My projects span modern web applications, relational database design, and an early-stage mobile productivity concept. I care about thoughtful UI, accessible interactions, and code that remains understandable as a product grows. I’m currently looking for an internship or junior web development opportunity where I can contribute, learn from a strong team, and keep improving through real product work.",
   education: "Informatics Engineering — Universitas Jenderal Soedirman",
   exploring: ["Full-stack development", "Product engineering", "Applied AI"],
+  // Portrait on the About page, e.g. "/profile/indra.webp" for public/profile/indra.webp.
   imageUrl: "",
-  imageKey: "",
+  // Optional cut-out photo (transparent background) shown inside the orbit on the Projects page.
+  heroImageUrl: "",
 };
 
 export const socialLinks: SocialLink[] = [
@@ -37,11 +38,9 @@ export const socialLinks: SocialLink[] = [
 ];
 
 export const navigation = [
-  { label: "Work", href: "/#work" },
-  { label: "Mini Projects", href: "/#mini-projects" },
-  { label: "About", href: "/#about" },
-  { label: "Skills", href: "/#skills" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Projects", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Certifications", href: "/certifications" },
 ] as const;
 
 export const seo = {
@@ -49,7 +48,7 @@ export const seo = {
   url: "https://www.drayata.my.id",
   title: "Indra Surya Adinata (Drayata) — Web Developer Portfolio",
   description:
-    "Portofolio Indra Surya Adinata (Drayata), Web Developer and Informatics Engineering student from Indonesia. Explore projects, case studies, and résumé.",
+    "Portofolio Indra Surya Adinata (Drayata), Web Developer and Informatics Engineering student from Indonesia. Explore projects, case studies, and certifications.",
   keywords: [
     "Indra Surya Adinata",
     "Indra Surya",
@@ -77,7 +76,6 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase"],
     year: "In development",
     status: "Academic Project",
-    accent: "cyan",
     preview: "marketplace",
     liveUrl: null,
     sourceUrl: null,
@@ -136,18 +134,15 @@ export const projects: Project[] = [
         title: "Service discovery",
         caption:
           "Catalogue composition prioritizing service type, creator, and price context.",
-        variant: "catalogue",
       },
       {
         title: "Role workspace",
         caption:
           "A focused dashboard concept that changes emphasis for each user role.",
-        variant: "dashboard",
       },
       {
         title: "Checkout flow",
         caption: "A deliberately linear review flow with visible order state.",
-        variant: "checkout",
       },
     ],
   },
@@ -161,7 +156,6 @@ export const projects: Project[] = [
     stack: ["Oracle SQL", "PL/SQL", "Relational Database Design"],
     year: "Academic project",
     status: "Academic Project",
-    accent: "violet",
     preview: "database",
     liveUrl: null,
     sourceUrl: null,
@@ -220,19 +214,16 @@ export const projects: Project[] = [
         title: "Entity map",
         caption:
           "A visual abstraction of the route, schedule, booking, and passenger relationships.",
-        variant: "schema",
       },
       {
         title: "Query surface",
         caption:
           "A compact representation of joined operational data exposed through a view.",
-        variant: "query",
       },
       {
         title: "Integrity checks",
         caption:
           "Constraint tests covering valid creation and rejected relationships.",
-        variant: "integrity",
       },
     ],
   },
@@ -246,7 +237,6 @@ export const projects: Project[] = [
     stack: ["Flutter", "Dart"],
     year: "In progress",
     status: "Concept / In progress",
-    accent: "amber",
     preview: "focus",
     liveUrl: null,
     sourceUrl: null,
@@ -305,34 +295,30 @@ export const projects: Project[] = [
         title: "Today view",
         caption:
           "A calm overview connecting habits, the next focus session, and quick capture.",
-        variant: "today",
       },
       {
         title: "Focus session",
         caption:
           "A distraction-light timer state with a single primary action.",
-        variant: "timer",
       },
       {
         title: "Habit builder",
         caption:
           "A concise setup flow for schedule and completion preferences.",
-        variant: "habit",
       },
     ],
   },
 ];
 
-export const miniProjects: MiniProject[] = [
-  {
-    id: "mini-project-template",
-    title: "Mini Project Title",
-    description:
-      "A short description of what this project does and why it was built.",
-    imageUrl: "/mini-project-placeholder.svg",
-    tags: ["Technology", "Tool"],
-  },
-];
+// TODO: replace before launch — these are layout placeholders, not real certificates.
+// Put images in public/certifications/ and set imageUrl to "/certifications/<file>".
+export const certifications: Certification[] = [1, 2, 3].map((number) => ({
+  title: `Certificate title ${number}`,
+  issuer: "Issuing organization",
+  issuedAt: "Month year",
+  credentialUrl: "",
+  imageUrl: "",
+}));
 
 export const skills = [
   {

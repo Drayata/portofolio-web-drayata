@@ -18,10 +18,8 @@ export type Project = {
   stack: string[];
   year: string;
   status: string;
-  accent: "cyan" | "violet" | "amber";
   preview: "marketplace" | "database" | "focus";
   imageUrl?: string;
-  imageKey?: string;
   liveUrl: string | null;
   sourceUrl: string | null;
   context: string;
@@ -33,7 +31,7 @@ export type Project = {
   decisions: ProjectSection[];
   reflection: string;
   outcome: string;
-  gallery: Array<{ title: string; caption: string; variant: string }>;
+  gallery: Array<{ title: string; caption: string }>;
 };
 
 export type TimelineItem = {
@@ -43,13 +41,12 @@ export type TimelineItem = {
   type: string;
 };
 
-export type MiniProject = {
-  id: string;
+export type Certification = {
   title: string;
-  description: string;
+  issuer: string;
+  issuedAt: string;
+  credentialUrl: string;
   imageUrl: string;
-  imageKey?: string;
-  tags?: string[];
 };
 
 export type Profile = {
@@ -60,13 +57,12 @@ export type Profile = {
   location: string;
   timezone: string;
   availability: string;
-  eyebrow: string;
   headline: string;
   description: string;
   email: string;
   about: string;
   education: string;
   exploring: readonly string[];
+  heroImageUrl?: string;
   imageUrl?: string;
-  imageKey?: string;
 };

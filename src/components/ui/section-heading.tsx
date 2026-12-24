@@ -1,16 +1,8 @@
-type SectionHeadingProps = {
-  id?: string;
-  eyebrow: string;
-  title: string;
-  description?: string;
-};
-
-export function SectionHeading({ id, eyebrow, title, description }: SectionHeadingProps) {
+export function SectionHeading({ id, title, description }: { id?: string; title: string; description?: string }) {
   return (
     <div className="section-heading">
-      <p className="eyebrow">{eyebrow}</p>
       <h2 id={id}>{title}</h2>
-      {description ? <p className="section-description">{description}</p> : null}
+      {description ? <p>{description}</p> : null}
     </div>
   );
 }

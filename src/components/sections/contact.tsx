@@ -1,24 +1,23 @@
 import { ArrowUpRight, Mail } from "lucide-react";
-import { getContent } from "@/lib/content";
+import { profile, socialLinks } from "@/data/portfolio";
+import { publicLinks } from "@/lib/utils";
 import { CopyEmail } from "@/components/ui/copy-email";
 import { Reveal } from "@/components/ui/reveal";
 
-export async function Contact() {
-  const [profile, socialLinks] = await Promise.all([getContent("profile"), getContent("socialLinks")]);
+export function Contact() {
   return (
     <section id="contact" className="section contact-section container" aria-labelledby="contact-heading">
       <Reveal>
         <div className="contact-panel">
-          <p className="eyebrow">06 / Start a conversation</p>
-          <h2 id="contact-heading">Have an opportunity or an interesting problem? <span>Let’s talk.</span></h2>
+          <h2 id="contact-heading">Have an opportunity or an interesting problem? <em>Let’s talk.</em></h2>
           <p>I’m open to internship and junior web development roles where careful frontend work and thoughtful engineering matter.</p>
-          <div className="contact-actions">
+          <div className="actions">
             <a href={`mailto:${profile.email}`} className="button button-primary"><Mail size={17} aria-hidden="true" /> Email me</a>
             <CopyEmail email={profile.email} />
           </div>
           <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
           <div className="social-row">
-            {socialLinks.map((link) => link.href ? <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={15} aria-hidden="true" /></a> : null)}
+            {publicLinks(socialLinks).map((link) => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={15} aria-hidden="true" /></a>)}
           </div>
         </div>
       </Reveal>

@@ -1,14 +1,15 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { navigation, seo } from "@/data/portfolio";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
+  const pathname = usePathname();
   const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -16,25 +17,6 @@ export function SiteHeader() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const sections = navigation
-      .map(({ href }) => document.getElementById(href.split("#")[1]))
-      .filter((section): section is HTMLElement => Boolean(section));
-    if (!sections.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActiveSection(visible.target.id);
-      },
-      { rootMargin: "-25% 0px -60%", threshold: [0, 0.25, 0.5] },
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -61,25 +43,23 @@ export function SiteHeader() {
     <header
       className={`site-header${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}
     >
-      <nav className="nav-island" aria-label="Primary navigation">
+      <nav className="container nav-row" aria-label="Primary navigation">
         <Link
           href="/"
           className="wordmark"
           aria-label={`${seo.siteName}, home`}
         >
-          <span>Drayata</span>
+          {seo.siteName}<sup aria-hidden="true">°</sup>
         </Link>
         <div className="desktop-nav">
           {navigation.map((item) => {
-            const section = item.href.split("#")[1];
+            const active = item.href === "/" ? pathname === "/" || pathname.startsWith("/projects/") : pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={activeSection === section ? "is-active" : undefined}
-                aria-current={
-                  activeSection === section ? "location" : undefined
-                }
+                className={active ? "is-active" : undefined}
+                aria-current={active ? "page" : undefined}
               >
                 {item.label}
               </Link>
@@ -87,7 +67,7 @@ export function SiteHeader() {
           })}
         </div>
         <div className="nav-actions">
-          <span className="nav-dev">Dev</span>
+          <Link href="/about#contact" className="button button-primary nav-contact">Contact <ArrowRight size={14} aria-hidden="true" /></Link>
           <button
             className="menu-button"
             type="button"
@@ -111,13 +91,12 @@ export function SiteHeader() {
             aria-label="Mobile navigation"
             onClick={(event) => event.stopPropagation()}
           >
-            {navigation.map((item, index) => (
+            {navigation.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
               >
-                <span className="nav-index">0{index + 1}</span>
                 {item.label}
               </Link>
             ))}

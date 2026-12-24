@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { Spotlight } from "@/components/ui/spotlight";
 import { profile, seo, socialLinks } from "@/data/portfolio";
+import { publicLinks } from "@/lib/utils";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
+const inter = localFont({ variable: "--font-inter", src: "../fonts/inter-latin.woff2", weight: "400 600" });
+const newsreader = localFont({
+  variable: "--font-newsreader",
+  src: [
+    { path: "../fonts/newsreader-latin.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/newsreader-italic-latin.woff2", weight: "400", style: "italic" },
+  ],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(seo.url),
@@ -28,9 +34,9 @@ export const metadata: Metadata = {
     siteName: seo.siteName,
     title: seo.title,
     description: seo.description,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${profile.name} — ${profile.role}` }],
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: `${profile.name} — ${profile.role}` }],
   },
-  twitter: { card: "summary_large_image", title: seo.title, description: seo.description, images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title: seo.title, description: seo.description, images: ["/opengraph-image.png"] },
   icons: {
     icon: [
       { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
@@ -42,10 +48,10 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
 };
 
-export const viewport: Viewport = { colorScheme: "dark", themeColor: "#06070A", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { colorScheme: "light", themeColor: "#fafafa", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const sameAs = socialLinks.flatMap((link) => (link.href && URL.canParse(link.href) && !link.href.includes("USERNAME") ? [link.href] : []));
+  const sameAs = publicLinks(socialLinks).map(({ href }) => href);
   const personData = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -63,10 +69,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   };
 
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${newsreader.variable}`}>
       <body>
         <a className="skip-link" href="#main-content">Skip to main content</a>
-        <Spotlight />
         <SiteHeader />
         {children}
         <SiteFooter />

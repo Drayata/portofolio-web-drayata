@@ -10,12 +10,11 @@ export function SiteFooter() {
           <p className="muted">Drayata · Portofolio Web Developer Indonesia. Designed and built with care.</p>
         </div>
         <nav aria-label="Footer navigation">
-          {navigation.slice(0, 3).map((item) => (
+          {navigation.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
             </Link>
           ))}
-          <Link href="/resume">Résumé</Link>
         </nav>
         <p className="footer-meta">© {new Date().getFullYear()} {profile.name}</p>
       </div>
