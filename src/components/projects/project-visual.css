@@ -1,0 +1,271 @@
+/* Project mocks: sized in em from the panel width, so one drawing works at every size. */
+.project-visual {
+  --m-bg: #fff;
+  --m-line: #d9d9d9;
+  --m-ink: #151515;
+  --m-soft: #6d6d6d;
+  width: 100%;
+  height: 100%;
+  min-height: 190px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  container-type: inline-size;
+  background: linear-gradient(160deg, #f3f3f3, #dadada);
+}
+.project-database {
+  --m-bg: #1d1d1d;
+  --m-line: #4b4b4b;
+  --m-ink: #f5f5f5;
+  --m-soft: #a3a3a3;
+  background: radial-gradient(circle at 30% 20%, #3a3a3a, #161616 70%);
+}
+.project-focus {
+  background: linear-gradient(200deg, #fafafa, #c9c9c9);
+}
+.mock {
+  color: var(--m-ink);
+  font-size: clamp(5px, 1.75cqw, 20px);
+  line-height: 1.35;
+}
+.mock-window {
+  width: 41em;
+  overflow: hidden;
+  border-radius: 1.1em;
+  background: var(--m-bg);
+  box-shadow: 0 2.4em 4em -2em rgba(0, 0, 0, 0.4);
+}
+.mock-topbar {
+  height: 2.4em;
+  padding: 0 1em;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  border-bottom: 1px solid var(--m-line);
+}
+.mock-topbar i {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--m-line);
+}
+.mock-topbar span {
+  margin-left: auto;
+  color: var(--m-soft);
+  font-size: 0.75em;
+}
+.market-body {
+  display: grid;
+  grid-template-columns: 4.2em 1fr;
+}
+.market-body aside {
+  padding: 1.2em 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4em;
+  border-right: 1px solid var(--m-line);
+}
+.market-body aside b {
+  width: 2em;
+  height: 2em;
+  display: grid;
+  place-items: center;
+  border-radius: 0.6em;
+  color: #fff;
+  background: var(--m-ink);
+}
+.market-body aside i {
+  width: 1.5em;
+  height: 0.22em;
+  background: var(--m-line);
+}
+.market-body > div {
+  padding: 1.8em;
+}
+.market-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+}
+.market-heading span {
+  max-width: 9em;
+  font-size: 1.6em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.market-heading i {
+  padding: 0.5em 1.1em;
+  border-radius: 2em;
+  color: #fff;
+  background: var(--m-ink);
+  font-size: 0.85em;
+  font-style: normal;
+}
+.market-grid {
+  margin-top: 1.6em;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1em;
+}
+.market-grid i {
+  height: 7.4em;
+  margin-bottom: 0.7em;
+  display: block;
+  border-radius: 0.7em;
+  background: linear-gradient(140deg, #2c2c2c, #9b9b9b);
+}
+.market-grid div:nth-child(2) i {
+  background: radial-gradient(circle at 60% 45%, #fff 0 18%, #b6b6b6 19% 34%, #7c7c7c 35%);
+}
+.market-grid div:nth-child(3) i {
+  background: linear-gradient(90deg, #1a1a1a 33%, #8c8c8c 33% 66%, #d2d2d2 66%);
+}
+.market-grid b,
+.market-grid span {
+  display: block;
+}
+.market-grid span {
+  color: var(--m-soft);
+  font-size: 0.85em;
+}
+.schema-map {
+  display: grid;
+  grid-template-columns: repeat(3, 11em);
+  gap: 3.6em 4em;
+}
+.entity {
+  position: relative;
+  padding-bottom: 0.6em;
+  border: 1px solid var(--m-line);
+  border-radius: 0.8em;
+  background: var(--m-bg);
+}
+.entity b,
+.entity span {
+  display: block;
+  padding: 0.35em 0.9em;
+}
+.entity b {
+  margin-bottom: 0.4em;
+  padding-block: 0.65em;
+  border-bottom: 1px solid var(--m-line);
+}
+.entity span {
+  padding-block: 0.14em;
+  color: var(--m-soft);
+}
+.entity-booking {
+  grid-column: 2;
+}
+.entity:not(.entity-route)::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 4em;
+  height: 1px;
+  background: #8f8f8f;
+}
+.entity.entity-booking::before {
+  right: auto;
+  left: 50%;
+  top: auto;
+  bottom: 100%;
+  width: 1px;
+  height: 3.6em;
+}
+.phone-shell {
+  width: 13em;
+  padding: 1em 1.1em 1.3em;
+  border-radius: 2em;
+  color: #f5f5f5;
+  background: #131313;
+  box-shadow: 0 2.4em 4em -1.6em rgba(0, 0, 0, 0.55);
+}
+.project-focus .mock {
+  font-size: clamp(8px, 1.95cqw, 22px);
+}
+.phone-top {
+  margin-bottom: 1.3em;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75em;
+}
+.phone-top i {
+  width: 4em;
+  height: 1.1em;
+  border-radius: 1em;
+  background: #000;
+}
+.focus-ring {
+  width: 8.4em;
+  height: 8.4em;
+  margin: 1.2em auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #131313 0 62%, transparent 63%),
+    conic-gradient(#fff 0 76%, #3a3a3a 76%);
+  text-align: center;
+}
+.focus-ring b,
+.focus-ring span {
+  display: block;
+}
+.focus-ring b {
+  font-size: 1.5em;
+  line-height: 1.1;
+}
+.focus-ring span,
+.focus-task small {
+  color: #a3a3a3;
+  font-size: 0.75em;
+}
+.focus-task {
+  padding: 0.6em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  border-radius: 0.8em;
+  background: #232323;
+}
+.focus-task > i {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: #fff;
+}
+.focus-task b,
+.focus-task small {
+  display: block;
+  line-height: 1.3;
+}
+.focus-task b {
+  font-size: 0.8em;
+}
+.habit-row {
+  margin-top: 0.7em;
+  display: flex;
+  gap: 0.5em;
+}
+.habit-row i {
+  flex: 1;
+  height: 2em;
+  border-radius: 0.6em;
+  background: #232323;
+}
+.habit-row i.done {
+  background: #d6d6d6;
+}
+
+@media (max-width: 767px) {
+  .mock {
+    font-size: clamp(5px, 2.1cqw, 20px);
+  }
+  .project-focus .mock {
+    font-size: clamp(8px, 2.75cqw, 22px);
+  }
+}

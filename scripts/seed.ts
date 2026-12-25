@@ -30,8 +30,8 @@ const ordered = <T extends object>(rows: readonly T[]) => rows.map((row, index) 
 if (await count("site_settings")) {
   console.log("Database was seeded before. Nothing changed.");
 } else {
-  const { siteName, ...seoRest } = seo;
-  await fill("site_seo", [{ ...seoRest, site_name: siteName }]);
+  const { siteName, imageUrl: previewUrl, ...seoRest } = seo;
+  await fill("site_seo", [{ ...seoRest, site_name: siteName, image_url: previewUrl }]);
   await fill("social_links", ordered(socialLinks));
   await fill("skill_groups", ordered(skills));
   await fill("timeline_items", ordered(timeline));

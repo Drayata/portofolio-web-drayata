@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import "./admin.css";
 
 // Never prerender: every admin response depends on who is signed in.
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <div className="ad" lang="id">{children}</div>;
+export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const theme = (await cookies()).get("admin-theme")?.value === "dark" ? "dark" : "light";
+  return <div className="ad" lang="id" data-theme={theme}>{children}</div>;
 }
