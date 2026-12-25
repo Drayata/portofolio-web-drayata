@@ -1,0 +1,217 @@
+/* Admin styles. Every selector stays under .ad so nothing reaches the public site. */
+.ad {
+  --bg: #f4f4f3;
+  --surface: #fff;
+  --s2: #ececea;
+  --s3: #d9d9d6;
+  --text: #121212;
+  --muted: #5a5a58;
+  --border: #e0e0dd;
+  --ink: #121212;
+  --on: #fafafa;
+  --down: #a33a24;
+  --shadow: 0 20px 40px -30px rgba(0, 0, 0, 0.28);
+  --serif: var(--font-newsreader), Georgia, serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font: 500 14px/1.5 var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+/* The site stylesheet, and its reset, is not loaded here. */
+body:has(> .ad) {
+  margin: 0;
+}
+.ad *,
+.ad *::before,
+.ad *::after {
+  box-sizing: border-box;
+}
+.ad a {
+  color: inherit;
+  text-decoration: none;
+}
+:where(.ad) :where(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+}
+:where(.ad) button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+:where(.ad) :where(h1, h2, h3, p, ul, ol, figure) {
+  margin: 0;
+  padding: 0;
+}
+.ad :focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.ad .mu {
+  color: var(--muted);
+}
+.ad .ul {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+}
+.ad .ul:hover {
+  text-decoration-color: currentColor;
+}
+
+.ad h1 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4.2vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.ad h1 em {
+  font-weight: 400;
+}
+.ad .word {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.ad .word sup {
+  margin-left: 1px;
+  font-size: 12px;
+  line-height: 1;
+}
+.ad .word small {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--s2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.ad .card {
+  min-width: 0;
+  padding: 22px;
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow);
+}
+.ad .btn {
+  min-height: 44px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 99px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: box-shadow 0.2s, opacity 0.2s;
+}
+.ad .btn:hover {
+  box-shadow: 0 0 0 1px var(--text);
+}
+.ad .btn.ink {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--on);
+}
+.ad .btn.ink:hover {
+  opacity: 0.84;
+}
+.ad .btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.ad .f {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.ad .f > span {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ad .in {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border);
+  line-height: 1.5;
+  transition: box-shadow 0.2s;
+}
+.ad .in:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 40%, var(--border));
+}
+.ad .in:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--text);
+}
+/* iOS zooms the page when an input is smaller than 16px. */
+@media (pointer: coarse) {
+  .ad .in {
+    font-size: 16px;
+  }
+}
+
+.ad .login {
+  width: min(100%, 432px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 32px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.ad .login h1 {
+  margin: 22px 0 24px;
+  text-wrap: balance;
+}
+.ad .login form:not(.card) {
+  margin-top: 22px;
+}
+.ad .login-form {
+  width: 100%;
+  display: grid;
+  gap: 16px;
+}
+.ad .login-error {
+  color: var(--down);
+  font-size: 13px;
+}
+/* Hidden visually while empty, but kept in the page so screen readers announce changes. */
+.ad .login-error:empty {
+  margin-top: -16px;
+}
+.ad .login-back {
+  min-height: 44px;
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad *,
+  .ad *::before,
+  .ad *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
