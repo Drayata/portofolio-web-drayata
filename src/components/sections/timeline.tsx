@@ -1,8 +1,9 @@
-import { timeline } from "@/data/portfolio";
+import { getTimeline } from "@/lib/content";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 
-export function Timeline() {
+export async function Timeline() {
+  const timeline = await getTimeline();
   return (
     <section className="section container" aria-labelledby="timeline-heading">
       <SectionHeading id="timeline-heading" title="Building depth through practice." />

@@ -2,20 +2,24 @@ import type { Metadata } from "next";
 import { ArrowUpRight, Award } from "lucide-react";
 import Image from "next/image";
 import { Reveal } from "@/components/ui/reveal";
-import { certifications, profile, seo } from "@/data/portfolio";
+import { getCertifications, getProfile, getSeo } from "@/lib/content";
 
 const title = "Certifications";
-const description = `Certifications and completed courses of ${profile.name} (Drayata), ${profile.role} from Indonesia.`;
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/certifications" },
-  openGraph: { siteName: seo.siteName, title, description, url: "/certifications", images: ["/opengraph-image.png"] },
-  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [profile, seo] = await Promise.all([getProfile(), getSeo()]);
+  const description = `Certifications and completed courses of ${profile.name} (Drayata), ${profile.role} from Indonesia.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: "/certifications" },
+    openGraph: { siteName: seo.siteName, title, description, url: "/certifications", images: ["/opengraph-image.png"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
+  };
+}
 
-export default function CertificationsPage() {
+export default async function CertificationsPage() {
+  const certifications = await getCertifications();
   return (
     <main id="main-content" className="container page">
       <header className="page-intro">

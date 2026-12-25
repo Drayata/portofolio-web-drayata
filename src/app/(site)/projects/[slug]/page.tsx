@@ -4,17 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProjectVisual } from "@/components/projects/project-visual";
-import { profile, projects, seo } from "@/data/portfolio";
+import { getProfile, getProjects, getSeo } from "@/lib/content";
 import { projectStatus } from "@/lib/utils";
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return projects.map(({ slug }) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getProjects()).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, projects, seo] = await Promise.all([params, getProjects(), getSeo()]);
   const project = projects.find((item) => item.slug === slug);
   if (!project) return {};
   const title = `${project.title} — Case Study`;
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
-  const { slug } = await params;
+  const [{ slug }, profile, projects, seo] = await Promise.all([params, getProfile(), getProjects(), getSeo()]);
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
   const index = projects.findIndex((item) => item.slug === project.slug);

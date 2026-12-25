@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { projects, seo } from "@/data/portfolio";
+import { getProjects, getSeo } from "@/lib/content";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [projects, seo] = await Promise.all([getProjects(), getSeo()]);
   const staticRoutes = ["", "/about", "/certifications"];
   return [
     ...staticRoutes.map((route) => ({ url: `${seo.url}${route}`, changeFrequency: "monthly" as const, priority: route === "" ? 1 : 0.7 })),

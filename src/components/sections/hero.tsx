@@ -1,9 +1,10 @@
 import { ArrowDown, ArrowUpRight, Award, UserRound } from "lucide-react";
 import Link from "next/link";
 import { OrbitScene, type OrbitLabel } from "@/components/ui/orbit-scene";
-import { profile, projects, skills } from "@/data/portfolio";
+import { getProfile, getProjects, getSkills } from "@/lib/content";
 
-export function Hero() {
+export async function Hero() {
+  const [profile, projects, skills] = await Promise.all([getProfile(), getProjects(), getSkills()]);
   const labels = [0, 1, 2].flatMap<OrbitLabel>((index) => {
     const project = projects[index];
     const group = skills[index];
