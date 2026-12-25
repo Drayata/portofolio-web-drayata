@@ -59,6 +59,16 @@ test("old resume URL redirects and custom 404 renders", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "This route is outside the map." })).toBeVisible();
 });
 
+for (const path of ["/not-a-real-page", "/projects/not-a-real-project"]) {
+  test(`${path} returns 404 inside a single site header and footer`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "This route is outside the map." })).toBeVisible();
+    await expect(page.locator(".site-header")).toHaveCount(1);
+    await expect(page.locator(".site-footer")).toHaveCount(1);
+  });
+}
+
 test("mobile menu is keyboard-dismissible and pages do not overflow", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");

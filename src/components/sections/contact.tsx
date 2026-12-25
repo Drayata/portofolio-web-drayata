@@ -1,10 +1,11 @@
 import { ArrowUpRight, Mail } from "lucide-react";
-import { profile, socialLinks } from "@/data/portfolio";
+import { getProfile, getSocialLinks } from "@/lib/content";
 import { publicLinks } from "@/lib/utils";
 import { CopyEmail } from "@/components/ui/copy-email";
 import { Reveal } from "@/components/ui/reveal";
 
-export function Contact() {
+export async function Contact() {
+  const [profile, socialLinks] = await Promise.all([getProfile(), getSocialLinks()]);
   return (
     <section id="contact" className="section contact-section container" aria-labelledby="contact-heading">
       <Reveal>

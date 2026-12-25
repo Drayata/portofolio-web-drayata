@@ -3,20 +3,24 @@ import { About } from "@/components/sections/about";
 import { Contact } from "@/components/sections/contact";
 import { Skills } from "@/components/sections/skills";
 import { Timeline } from "@/components/sections/timeline";
-import { profile, seo } from "@/data/portfolio";
+import { getProfile, getSeo } from "@/lib/content";
 
 const title = "About";
-const description = `About ${profile.name} (Drayata), ${profile.role} from Indonesia: background, skills, learning path, and contact details.`;
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/about" },
-  openGraph: { siteName: seo.siteName, title, description, url: "/about", images: ["/opengraph-image.png"] },
-  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [profile, seo] = await Promise.all([getProfile(), getSeo()]);
+  const description = `About ${profile.name} (Drayata), ${profile.role} from Indonesia: background, skills, learning path, and contact details.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: "/about" },
+    openGraph: { siteName: seo.siteName, title, description, url: "/about", images: ["/opengraph-image.png"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
+  };
+}
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [profile, seo] = await Promise.all([getProfile(), getSeo()]);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",

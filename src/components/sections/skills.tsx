@@ -1,8 +1,9 @@
-import { skills } from "@/data/portfolio";
+import { getSkills } from "@/lib/content";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 
-export function Skills() {
+export async function Skills() {
+  const skills = await getSkills();
   return (
     <section id="skills" className="container" aria-labelledby="skills-heading">
       <div className="skills-panel">

@@ -66,3 +66,16 @@ export type Profile = {
   heroImageUrl?: string;
   imageUrl?: string;
 };
+
+export type SkillGroup = {
+  category: string;
+  items: readonly string[];
+};
+
+export type Seo = {
+  siteName: string;
+  url: string;
+  title: string;
+  description: string;
+  keywords: readonly string[];
+};
