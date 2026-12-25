@@ -8,13 +8,13 @@ export function LoginForm() {
   const invalid = state.error ? { "aria-invalid": true, "aria-describedby": "login-error" } : {};
 
   return (
-    <form className="card login-form" action={action}>
+    <form className="card stack" action={action}>
       <label className="f">
-        <span>Email</span>
+        <span className="lb">Email</span>
         <input className="in" type="email" name="email" autoComplete="username" required maxLength={254} defaultValue={state.email} {...invalid} />
       </label>
       <label className="f">
-        <span>Password</span>
+        <span className="lb">Password</span>
         <input className="in" type="password" name="password" autoComplete="current-password" required maxLength={200} {...invalid} />
       </label>
       <p className="login-error" id="login-error" role="alert">{state.error}</p>

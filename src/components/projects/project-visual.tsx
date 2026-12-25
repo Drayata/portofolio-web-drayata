@@ -1,4 +1,5 @@
 import type { Project } from "@/types/portfolio";
+import "./project-visual.css";
 
 function MarketplaceVisual() {
   return (

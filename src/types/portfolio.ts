@@ -78,4 +78,20 @@ export type Seo = {
   title: string;
   description: string;
   keywords: readonly string[];
+  imageUrl: string;
+};
+
+/** Rows as the admin sees them: with ids, drafts included. */
+export type WithId<T> = T & { id: string };
+export type AdminProject = WithId<Project> & { published: boolean; firstPublishedAt: string | null };
+export type SiteSettings = { hideIncompleteCertifications: boolean };
+
+export type SiteContent = {
+  profile: Profile;
+  seo: Seo;
+  socialLinks: readonly SocialLink[];
+  projects: readonly Project[];
+  certifications: readonly Certification[];
+  skills: readonly SkillGroup[];
+  timeline: readonly TimelineItem[];
 };

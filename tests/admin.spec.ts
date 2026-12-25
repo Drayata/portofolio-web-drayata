@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
+import * as data from "../src/data/portfolio";
+import { checkContent } from "../src/lib/completeness";
 
 test("admin pages send signed-out visitors to the login page", async ({ page }) => {
-  for (const path of ["/admin", "/admin/proyek"]) {
+  const paths = ["/admin", "/admin/trafik", "/admin/proyek", "/admin/proyek/baru", "/admin/proyek/any-id", "/admin/sertifikat", "/admin/profil?tab=seo"];
+  for (const path of paths) {
     await page.goto(path);
     await expect(page).toHaveURL("/admin/login");
   }
@@ -36,3 +39,21 @@ for (const width of [360, 1440]) {
     await page.screenshot({ path: testInfo.outputPath(`login-${width}.png`) });
   });
 }
+
+test("the starting content passes 10 of 21 checks", () => {
+  const withIds = <T,>(items: readonly T[]) => items.map((item, index) => ({ ...item, id: String(index) }));
+  const content = {
+    profile: data.profile,
+    seo: data.seo,
+    socialLinks: withIds(data.socialLinks),
+    projects: withIds(data.projects).map((project) => ({ ...project, published: true, firstPublishedAt: null })),
+    certifications: withIds(data.certifications),
+    skills: withIds(data.skills),
+    timeline: withIds(data.timeline),
+  };
+  const result = checkContent(content, false);
+  expect(result).toMatchObject({ total: 21, passed: 10, percent: 48 });
+  expect(result.issues.map(({ href }) => href)).toEqual([
+    "/admin/sertifikat", "/admin/profil?tab=tautan", "/admin/proyek", "/admin/profil?tab=identitas", "/admin/profil?tab=skill",
+  ]);
+});

@@ -63,6 +63,7 @@ export const seo = {
     "Next.js Developer",
     "Universitas Jenderal Soedirman",
   ],
+  imageUrl: "/opengraph-image.png",
 } as const;
 
 export const projects: Project[] = [
