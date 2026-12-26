@@ -23,7 +23,7 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <div className="copy-wrap">
-      <button className="button button-secondary" type="button" onClick={copy} aria-label={`Copy ${email}`}>
+      <button className="button button-secondary" type="button" data-channel="Salin alamat email" onClick={copy} aria-label={`Copy ${email}`}>
         {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
         {copied ? "Copied" : "Copy email"}
       </button>

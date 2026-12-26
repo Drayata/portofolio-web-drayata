@@ -32,10 +32,13 @@ export function RangeBar({ path, range }: { path: string; range: ReturnType<type
   );
 }
 
-export function CardHead({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="ch"><h2>{title}</h2>{children}</div>;
+export function CardHead({ title, info, children }: { title: string; info?: ReactNode; children?: ReactNode }) {
+  return <div className="ch">{info ? <div className="row titled"><h2>{title}</h2>{info}</div> : <h2>{title}</h2>}{children}</div>;
 }
 
-export function NoTraffic({ children }: { children: ReactNode }) {
-  return <div className="empty"><b>Belum ada kunjungan yang tercatat.</b><span>{children}</span></div>;
+/** Stands in for a chart. A failed read says so, because an empty chart would look like zero visits. */
+export function NoTraffic({ failed, children }: { failed?: boolean; children: ReactNode }) {
+  return failed
+    ? <div className="empty"><b>Angka trafik belum bisa dimuat.</b><span>Rinciannya ada di log server.</span></div>
+    : <div className="empty"><b>Belum ada kunjungan yang tercatat.</b><span>{children}</span></div>;
 }
