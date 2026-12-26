@@ -12,7 +12,7 @@ import type {
 // so row level security keeps drafts and hidden certificates out of the shared cache.
 export { navigation } from "@/data/portfolio";
 
-type ContentTag = "profile" | "seo" | "social-links" | "projects" | "certifications" | "skills" | "timeline";
+export type ContentTag = "profile" | "seo" | "social-links" | "projects" | "certifications" | "skills" | "timeline";
 
 const db = supabaseEnv && createClient(supabaseEnv.url, supabaseEnv.key, { auth: { persistSession: false, autoRefreshToken: false } });
 

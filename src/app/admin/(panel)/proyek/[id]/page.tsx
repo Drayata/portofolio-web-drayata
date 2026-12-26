@@ -11,5 +11,5 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
   const [{ id }, projects] = await Promise.all([params, getAdminProjects()]);
   const project = projects.find((item) => item.id === id);
   if (!project) notFound();
-  return <ProjectEditor project={project} />;
+  return <ProjectEditor project={project} id={id} published={project.published} slugLocked={Boolean(project.firstPublishedAt)} />;
 }

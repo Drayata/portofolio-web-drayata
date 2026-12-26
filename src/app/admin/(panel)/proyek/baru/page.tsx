@@ -13,5 +13,5 @@ const BLANK: Project = {
 
 export default async function NewProjectPage() {
   await requireAdmin();
-  return <ProjectEditor project={BLANK} isNew />;
+  return <ProjectEditor project={BLANK} id={null} />;
 }

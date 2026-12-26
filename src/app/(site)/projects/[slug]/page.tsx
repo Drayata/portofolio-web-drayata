@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     title,
     description: project.summary,
     alternates: { canonical: `/projects/${project.slug}` },
-    openGraph: { siteName: seo.siteName, title, description: project.summary, url: `/projects/${project.slug}`, images: ["/opengraph-image.png"] },
-    twitter: { card: "summary_large_image", title, description: project.summary, images: ["/opengraph-image.png"] },
+    openGraph: { siteName: seo.siteName, title, description: project.summary, url: `/projects/${project.slug}`, images: [seo.imageUrl] },
+    twitter: { card: "summary_large_image", title, description: project.summary, images: [seo.imageUrl] },
   };
 }
 
@@ -99,7 +99,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         </article>
       </div>
       <div className="container">
-        <Link href={`/projects/${nextProject.slug}`} className="next-project"><span><small>Next case study</small>{nextProject.title}</span><ArrowRight aria-hidden="true" /></Link>
+        {nextProject.slug === project.slug ? null : <Link href={`/projects/${nextProject.slug}`} className="next-project"><span><small>Next case study</small>{nextProject.title}</span><ArrowRight aria-hidden="true" /></Link>}
       </div>
       <section className="container case-cta"><p>Want to discuss the thinking behind this work?</p><div className="actions"><Link href="/about#contact" className="button button-primary">Contact me</Link><Link href="/" className="button button-secondary">All projects</Link></div></section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(projectData).replace(/</g, "\\u003c") }} />

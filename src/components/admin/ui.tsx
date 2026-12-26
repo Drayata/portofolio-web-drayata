@@ -39,25 +39,3 @@ export function CardHead({ title, children }: { title: string; children?: ReactN
 export function NoTraffic({ children }: { children: ReactNode }) {
   return <div className="empty"><b>Belum ada kunjungan yang tercatat.</b><span>{children}</span></div>;
 }
-
-type FieldProps = {
-  label: string;
-  value: string;
-  type?: "text" | "url" | "email";
-  rows?: number;
-  placeholder?: string;
-  hint?: string;
-  badge?: ReactNode;
-};
-
-export function Field({ label, value, type = "text", rows, placeholder, hint, badge }: FieldProps) {
-  return (
-    <label className="f">
-      <span className="lb">{label}{badge}</span>
-      {rows
-        ? <textarea className="in" rows={rows} value={value} placeholder={placeholder} readOnly />
-        : <input className="in" type={type} value={value} placeholder={placeholder} readOnly />}
-      {hint ? <small>{hint}</small> : null}
-    </label>
-  );
-}

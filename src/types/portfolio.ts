@@ -86,6 +86,9 @@ export type WithId<T> = T & { id: string };
 export type AdminProject = WithId<Project> & { published: boolean; firstPublishedAt: string | null };
 export type SiteSettings = { hideIncompleteCertifications: boolean };
 
+/** What every admin Server Action answers. */
+export type Result<Data = void> = { ok: true; data: Data } | { ok: false; message: string };
+
 export type SiteContent = {
   profile: Profile;
   seo: Seo;

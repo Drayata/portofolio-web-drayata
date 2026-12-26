@@ -1,14 +1,22 @@
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, GitBranch, TriangleAlert } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
-import type { ReactNode } from "react";
-import { hasCaseStudy, hasProjectLink, isWebUrl } from "@/lib/completeness";
-import { projectStatus } from "@/lib/utils";
-import type { Project } from "@/types/portfolio";
-import { ProjectThumb } from "./project-thumb";
-import { Field, PageHead } from "./ui";
+"use client";
 
-export const PREVIEWS: Record<Project["preview"], string> = { marketplace: "Marketplace", database: "Database", focus: "Aplikasi fokus" };
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, GitBranch, TriangleAlert } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { deleteProject, saveProject } from "@/app/admin/(panel)/actions";
+import { capitalize, hasCaseStudy, hasProjectLink, isWebUrl } from "@/lib/completeness";
+import { projectStatus, slugify } from "@/lib/utils";
+import type { Project } from "@/types/portfolio";
+import { ConfirmDialog } from "./confirm-dialog";
+import { Chips, Field, ListEditor, SaveStatus } from "./fields";
+import { ImageField } from "./image-field";
+import { ProjectThumb } from "./project-thumb";
+import { PageHead } from "./ui";
+import { UnsavedGuard } from "./unsaved-guard";
+import { attempt, useDraft } from "./use-draft";
+
+const PREVIEWS: Record<Project["preview"], string> = { marketplace: "Marketplace", database: "Database", focus: "Aplikasi fokus" };
 
 function Section({ title, hint, open, children }: { title: string; hint: string; open?: boolean; children: ReactNode }) {
   return (
@@ -22,27 +30,44 @@ function Section({ title, hint, open, children }: { title: string; hint: string;
   );
 }
 
-function Lines({ label, items }: { label: string; items: readonly string[] }) {
-  if (!items.length) return <p className="mu sm">Belum ada isi.</p>;
-  return <ol className="stack">{items.map((item, index) => <li key={index}><input className="in" aria-label={`${label} ${index + 1}`} value={item} readOnly /></li>)}</ol>;
+type ListProps<Item> = { noun: string; value: Item[]; onChange: (value: Item[]) => void };
+
+function Lines({ noun, value, onChange }: ListProps<string>) {
+  return (
+    <ListEditor items={value} onChange={onChange} noun={noun} blank={() => ""} className="lines">
+      {(item, set, tools, index) => <div className="line"><input className="in" aria-label={`${capitalize(noun)} ${index + 1}`} value={item} onChange={(event) => set(event.target.value)} />{tools}</div>}
+    </ListEditor>
+  );
 }
 
-function Blocks({ label, bodyLabel, items }: { label: string; bodyLabel: string; items: ReadonlyArray<{ title: string; body: string }> }) {
-  if (!items.length) return <p className="mu sm">Belum ada isi.</p>;
+/** Title and text pairs. `textKey` is the only difference between the steps, decisions and flows. */
+function Blocks<Key extends "body" | "caption", Item extends { title: string } & Record<Key, string>>({ noun, value, onChange, textKey, textLabel, blank }: ListProps<Item> & { textKey: Key; textLabel: string; blank: Item }) {
   return (
-    <ol className="stack">
-      {items.map((item, index) => (
-        <li key={index} className="item"><Field label={`${label} ${index + 1}`} value={item.title} /><Field label={bodyLabel} value={item.body} rows={3} /></li>
-      ))}
-    </ol>
+    <ListEditor items={value} onChange={onChange} noun={noun} blank={() => blank}>
+      {(item, set, tools, index) => (
+        <div className="item">
+          <div className="item-head"><b>{capitalize(noun)} {index + 1}</b>{tools}</div>
+          <Field label="Judul" value={item.title} onChange={(title) => set({ ...item, title })} />
+          <Field label={textLabel} value={item[textKey]} rows={3} onChange={(text) => set({ ...item, [textKey]: text })} />
+        </div>
+      )}
+    </ListEditor>
   );
 }
 
 const linkHint = (url: string | null, shown: boolean) => (!url ? "Kosong, tombol disembunyikan." : shown ? "Valid, tombol akan tampil." : "Belum valid. Awali dengan https://");
 
-export function ProjectEditor({ project, isNew }: { project: Project; isNew?: boolean }) {
+type ProjectEditorProps = { project: Project; id: string | null; published?: boolean; slugLocked?: boolean };
+
+export function ProjectEditor({ project: source, id, published, slugLocked }: ProjectEditorProps) {
+  const router = useRouter();
+  const { draft: project, change, reset, save, dirty, saving } = useDraft(source, id ?? "baru");
+  const [asking, setAsking] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const bind = <Key extends keyof Project>(key: Key) => ({ value: project[key], onChange: (value: Project[Key]) => change({ [key]: value } as Partial<Project>) });
+
   const live = isWebUrl(project.liveUrl);
-  const source = isWebUrl(project.sourceUrl);
+  const sourceCode = isWebUrl(project.sourceUrl);
   const length = project.summary.length;
   const checks = [
     { name: "Ringkasan", ok: length >= 40 && length <= 140, state: length > 140 ? "terlalu panjang" : length < 40 ? "terlalu pendek" : "pas" },
@@ -52,60 +77,85 @@ export function ProjectEditor({ project, isNew }: { project: Project; isNew?: bo
     { name: "Tangkapan layar", ok: Boolean(project.imageUrl), state: project.imageUrl ? "ada" : "memakai ilustrasi" },
   ];
 
+  function changeTitle(title: string) {
+    // The address follows the title until it is edited by hand. Existing projects keep theirs.
+    const follows = !id && project.slug === slugify(project.title);
+    change(follows ? { title, slug: slugify(title) } : { title });
+  }
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    save(
+      (values) => saveProject(id, values),
+      id ? "Perubahan disimpan" : "Disimpan sebagai draf. Nyalakan sakelarnya di daftar proyek untuk menampilkannya.",
+      (saved) => { if (!id) router.replace(`/admin/proyek/${saved.id}`); },
+    );
+  }
+  async function remove() {
+    if (!id) return;
+    setDeleting(true);
+    const done = await attempt(() => deleteProject(id), `${source.title} dihapus`);
+    setDeleting(false);
+    setAsking(false);
+    if (done) router.replace("/admin/proyek");
+  }
+
   return (
-    <>
+    <form onSubmit={submit} noValidate>
       <PageHead
-        title={isNew ? "Proyek baru" : project.title || "Tanpa judul"}
+        title={project.title || (id ? "Tanpa judul" : "Proyek baru")}
         back={<Link className="mu back" href="/admin/proyek"><ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />Semua proyek</Link>}
       >
-        <div className="row"><button type="button" className="btn" disabled>Batalkan</button><button type="button" className="btn ink" disabled>Simpan perubahan</button></div>
+        <div className="row"><button type="button" className="btn" disabled={!dirty || saving} onClick={reset}>Batalkan</button><button type="submit" className="btn ink" disabled={saving}>Simpan perubahan</button></div>
       </PageHead>
       <div className="g start">
         <div className="c7 stack">
           <Section title="Dasar" hint="Yang terlihat di kartu proyek" open>
             <div className="two">
-              <Field label="Judul" value={project.title} />
-              <Field label="Judul pendek" value={project.shortTitle} hint="Dipakai di label orbit." />
+              <Field label="Judul" value={project.title} onChange={changeTitle} />
+              <Field label="Judul pendek" {...bind("shortTitle")} hint="Dipakai di label orbit." />
             </div>
-            <Field label="Alamat halaman" value={project.slug} hint={`/projects/${project.slug}`} />
-            <Field label="Ringkasan" value={project.summary} rows={3} hint={`${length} karakter. Satu kalimat paling enak dibaca.`} />
+            <Field label="Alamat halaman" {...bind("slug")} readOnly={slugLocked} hint={slugLocked ? `/projects/${project.slug}. Terkunci karena proyek ini pernah tampil.` : `/projects/${project.slug}. Terkunci setelah proyek pertama kali tampil.`} />
+            <Field label="Ringkasan" {...bind("summary")} rows={3} hint={`${length} karakter. Satu kalimat paling enak dibaca.`} />
             <div className="two">
-              <Field label="Peran" value={project.role} />
-              <Field label="Status" value={project.status} />
+              <Field label="Peran" {...bind("role")} />
+              <Field label="Status" {...bind("status")} />
             </div>
-            <Field label="Tahun" value={project.year} hint="Boleh tahun atau keterangan, misalnya “In development”." />
-            <div className="f">
-              <span className="lb">Stack</span>
-              <div className="in">{project.stack.map((item) => <span key={item} className="chip big">{item}</span>)}</div>
-            </div>
+            <Field label="Tahun" {...bind("year")} hint="Boleh tahun atau keterangan, misalnya “In development”." />
+            <div className="f"><span className="lb">Stack</span><Chips label="Stack" boxed items={project.stack} onChange={(stack) => change({ stack })} /></div>
           </Section>
           <Section title="Tautan dan gambar" hint="Tombol hanya muncul di situs kalau tautannya valid" open>
             <div className="two">
-              <Field label="Demo" type="url" placeholder="https://" value={project.liveUrl ?? ""} hint={linkHint(project.liveUrl, live)} />
-              <Field label="Source code" type="url" placeholder="https://github.com/drayata/…" value={project.sourceUrl ?? ""} hint={linkHint(project.sourceUrl, source)} />
+              <Field label="Demo" type="url" placeholder="https://" value={project.liveUrl ?? ""} onChange={(value) => change({ liveUrl: value || null })} hint={linkHint(project.liveUrl, live)} />
+              <Field label="Source code" type="url" placeholder="https://github.com/drayata/…" value={project.sourceUrl ?? ""} onChange={(value) => change({ sourceUrl: value || null })} hint={linkHint(project.sourceUrl, sourceCode)} />
             </div>
-            <Field label="Ilustrasi" value={PREVIEWS[project.preview]} />
+            <label className="f">
+              <span className="lb">Ilustrasi</span>
+              <span className="select"><select className="in" value={project.preview} onChange={(event) => change({ preview: event.target.value as Project["preview"] })}>
+                {Object.entries(PREVIEWS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select><ChevronDown size={18} strokeWidth={1.8} aria-hidden="true" /></span>
+              <small>Tampil selama tangkapan layar kosong.</small>
+            </label>
             <div className="f">
               <span className="lb">Tangkapan layar</span>
-              <div className="drop">{project.imageUrl ? <Image src={project.imageUrl} alt="Gambar proyek saat ini" fill sizes="700px" /> : "Belum ada gambar"}</div>
-              <small>Selama kosong, kartu memakai ilustrasi yang sudah ada.</small>
+              <ImageField label="Tangkapan layar" value={project.imageUrl ?? ""} onChange={(imageUrl) => change({ imageUrl })} prompt="Taruh gambar WebP atau AVIF di sini" sizes="700px" />
             </div>
           </Section>
           <Section title="Studi kasus" hint="Konteks, tujuan, hasil, dan refleksi">
-            <Field label="Konteks" value={project.context} rows={5} />
-            <Field label="Tujuan" value={project.objective} rows={4} />
-            <Field label="Hasil" value={project.outcome} rows={4} />
-            <Field label="Refleksi" value={project.reflection} rows={4} />
+            <Field label="Konteks" {...bind("context")} rows={5} />
+            <Field label="Tujuan" {...bind("objective")} rows={4} />
+            <Field label="Hasil" {...bind("outcome")} rows={4} />
+            <Field label="Refleksi" {...bind("reflection")} rows={4} />
           </Section>
-          <Section title="Tanggung jawab" hint={`${project.responsibilities.length} poin`}><Lines label="Tanggung jawab" items={project.responsibilities} /></Section>
-          <Section title="Batasan" hint={`${project.constraints.length} poin`}><Lines label="Batasan" items={project.constraints} /></Section>
-          <Section title="Pendekatan" hint={`${project.approach.length} langkah`}><Blocks label="Langkah" bodyLabel="Penjelasan" items={project.approach} /></Section>
-          <Section title="Fitur" hint={`${project.features.length} fitur`}><Lines label="Fitur" items={project.features} /></Section>
-          <Section title="Keputusan" hint={`${project.decisions.length} keputusan`}><Blocks label="Keputusan" bodyLabel="Alasan" items={project.decisions} /></Section>
-          <Section title="Alur utama" hint={`${project.gallery.length} alur`}><Blocks label="Alur" bodyLabel="Keterangan" items={project.gallery.map(({ title, caption }) => ({ title, body: caption }))} /></Section>
+          <Section title="Tanggung jawab" hint={`${project.responsibilities.length} poin`}><Lines noun="poin" {...bind("responsibilities")} /></Section>
+          <Section title="Batasan" hint={`${project.constraints.length} poin`}><Lines noun="batasan" {...bind("constraints")} /></Section>
+          <Section title="Pendekatan" hint={`${project.approach.length} langkah`}><Blocks noun="langkah" {...bind("approach")} textKey="body" textLabel="Penjelasan" blank={{ title: "", body: "" }} /></Section>
+          <Section title="Fitur" hint={`${project.features.length} fitur`}><Lines noun="fitur" {...bind("features")} /></Section>
+          <Section title="Keputusan" hint={`${project.decisions.length} keputusan`}><Blocks noun="keputusan" {...bind("decisions")} textKey="body" textLabel="Alasan" blank={{ title: "", body: "" }} /></Section>
+          <Section title="Alur utama" hint={`${project.gallery.length} alur`}><Blocks noun="alur" {...bind("gallery")} textKey="caption" textLabel="Keterangan" blank={{ title: "", caption: "" }} /></Section>
+          {id ? <button type="button" className="btn danger add-row" onClick={() => setAsking(true)}>Hapus proyek</button> : null}
         </div>
         <aside className="c5" aria-label="Pratinjau">
-          <div className="ch preview-head"><h2>Pratinjau kartu</h2><span className={`chip ${isNew ? "" : "ok"}`}>{isNew ? "Belum diisi" : "Tersimpan"}</span></div>
+          <div className="ch preview-head"><h2>Pratinjau kartu</h2><SaveStatus dirty={dirty} saving={saving} clean={id ? "Tersimpan" : "Belum diisi"} /></div>
           <article className="card preview">
             <ProjectThumb project={project} />
             <div>
@@ -116,7 +166,7 @@ export function ProjectEditor({ project, isNew }: { project: Project; isNew?: bo
               <div className="row" aria-hidden="true">
                 <span className="btn ink">View case study <ArrowRight size={16} strokeWidth={1.8} /></span>
                 {live ? <span className="btn">Live website <ArrowUpRight size={16} strokeWidth={1.8} /></span> : null}
-                {source ? <span className="btn flat"><GitBranch size={16} strokeWidth={1.8} />Source</span> : null}
+                {sourceCode ? <span className="btn flat"><GitBranch size={16} strokeWidth={1.8} />Source</span> : null}
               </div>
             </div>
           </article>
@@ -130,6 +180,16 @@ export function ProjectEditor({ project, isNew }: { project: Project; isNew?: bo
           </ul>
         </aside>
       </div>
-    </>
+      <UnsavedGuard dirty={dirty} />
+      <ConfirmDialog
+        open={asking}
+        title={`Hapus ${source.title}?`}
+        body={published ? "Halamannya hilang dari situs, termasuk gambar dan studi kasusnya. Ini tidak bisa dibatalkan." : "Draf ini hilang beserta gambarnya. Ini tidak bisa dibatalkan."}
+        confirmLabel="Hapus proyek"
+        pending={deleting}
+        onConfirm={remove}
+        onClose={() => setAsking(false)}
+      />
+    </form>
   );
 }

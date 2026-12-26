@@ -23,7 +23,8 @@ export async function proxy(request: NextRequest) {
 
   // No code between createServerClient and getClaims: this call is what refreshes the session.
   const { data } = await supabase.auth.getClaims();
-  if (data || isLogin) return response;
+  // Server Actions check for an admin themselves and answer with a message, so an expired session does not discard the form.
+  if (data || isLogin || request.headers.has("next-action")) return response;
 
   const redirect = NextResponse.redirect(new URL("/admin/login", request.url));
   response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
