@@ -1,14 +1,12 @@
 # Indra Surya Adinata — Portfolio
 
-A production-oriented personal portfolio built with Next.js App Router, strict TypeScript, and Tailwind CSS. The site is designed for quick recruiter scanning while giving each selected project a deeper, reusable case-study page.
+A personal portfolio built with Next.js App Router, strict TypeScript and Tailwind CSS, with a private admin at `/admin` for its content and traffic. Content, sign-in and images live in Supabase. Without Supabase the site serves the starting content in `src/data/portfolio.ts` and the admin stays closed.
 
-## Before deploying
-
-The email, GitHub username, LinkedIn username, timezone, and canonical domain are placeholders. Replace every item marked `TODO: replace before launch` in [`src/data/portfolio.ts`](src/data/portfolio.ts), then follow [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md).
+To change what the site says, see [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md).
 
 ## Local development
 
-Requires Node.js 20.9 or newer (Node.js 24 LTS is recommended) and npm.
+Requires Node.js 22.18 or newer and npm.
 
 ```bash
 npm install
@@ -16,6 +14,24 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+## Setting up Supabase
+
+Menu names in Supabase may differ slightly.
+
+1. Create a project at [supabase.com](https://supabase.com). Under **Authentication**, turn off new user sign-ups.
+2. In the **SQL Editor**, run each file in `supabase/migrations/` once, oldest first.
+3. Copy `.env.example` to `.env.local` and fill in the three Supabase values from **Settings > API Keys** and the **Connect** dialog. `SUPABASE_SECRET_KEY` bypasses all access rules: keep it on the server and out of Git.
+4. Under **Authentication > Users**, add your account with a confirmed email address and a password.
+5. In the SQL Editor, make that account an admin:
+
+   ```sql
+   insert into public.admins (user_id)
+   select id from auth.users where email = 'you@example.com';
+   ```
+
+6. Run `npm run seed`. It copies `src/data/portfolio.ts` into the empty database, and running it again never changes existing content.
+7. Run `npm run dev` and sign in at [http://localhost:3000/admin](http://localhost:3000/admin).
 
 ## Scripts
 
@@ -25,6 +41,7 @@ npm run lint         # ESLint
 npm run typecheck    # strict TypeScript check
 npm run test:smoke   # Playwright Chromium smoke tests
 npm run build        # production build
+npm run seed         # fill an empty database with the starting content
 npm start            # serve the production build
 ```
 
@@ -34,16 +51,35 @@ Playwright may require a browser installation on a new machine:
 npx playwright install chromium
 ```
 
+### Tests that need a database
+
+`npm run test:smoke` starts the development server, which uses the Supabase project in `.env.local`. Tests that need more than you have configured are skipped, and their names say what is missing:
+
+| Variables in `.env.local` | What they add |
+| --- | --- |
+| The Supabase variables | Every Server Action refuses visitors who are not signed in |
+| `TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD` | Drafts stay private, and the admin screens fit 360px and 1440px |
+| `TEST_USER_EMAIL`, `TEST_USER_PASSWORD` | Every Server Action refuses an account that is not in `admins` |
+
+The draft test creates one draft project named `test-draft-…` and deletes it afterwards. It is never published. A separate Supabase project for testing is still the safer choice.
+
 ## Structure
 
-- `src/app` — App Router pages (Projects `/`, About `/about`, Certifications `/certifications`, case studies `/projects/[slug]`), metadata routes, OG image, and global design system
-- `src/components/sections` — sections of the Projects (`/`) and About (`/about`) pages
-- `src/components/projects` — reusable project cards and code-built previews
-- `src/components/ui` — focused client interactions and shared UI
-- `src/data/portfolio.ts` — central source of personal, project, skills, timeline, and SEO content
-- `tests` — route, interaction, accessibility-surface, and responsive smoke tests
+- `src/app/(site)` — public pages: Projects `/`, About `/about`, Certifications `/certifications`, case studies `/projects/[slug]`
+- `src/app/admin` — the admin, its Server Actions (`(panel)/actions.ts`) and its own stylesheet, scoped to `.ad`
+- `src/app/api/visit` — records visits
+- `src/components` — `sections`, `projects`, `layout` and `ui` for the public site, `admin` for the admin
+- `src/lib/content.ts` — the only module that reads content, from Supabase or from `src/data/portfolio.ts`
+- `src/lib/schemas.ts` — what the admin may save
+- `src/lib/completeness.ts` — the rules behind "Kelengkapan konten"
+- `src/proxy.ts` — refreshes the session and sends signed-out visitors to the login page
+- `supabase/migrations` — tables, access rules and database functions
+- `scripts/seed.ts` — fills an empty database
+- `tests` — Playwright tests
 
-Project detail routes are statically generated from the `projects` array. Unknown slugs render the custom 404 page. Optional live/source actions render only when their URL is non-null.
+Public pages are cached, and saving in the admin refreshes the pages it affects. Changes made directly in Supabase appear within about an hour. If the database cannot be read, the error is logged and the site does not fall back to the starting content.
+
+Every admin page and every Server Action checks for an admin on the server, and row level security checks again in the database.
 
 ## Traffic
 
@@ -53,11 +89,12 @@ The public pages report page views, time on screen and contact clicks to `/api/v
 - **What is not stored.** IP addresses, user agents, query strings and full referrers. Only the source group (Google, LinkedIn, GitHub, Langsung, Lainnya) and the device type are kept.
 - **What is not counted.** Bots, `/admin`, `npm run dev`, browsers that send Global Privacy Control, and any browser signed in to the admin.
 
-Recording needs `SUPABASE_SECRET_KEY` on the server and `supabase/migrations/20261226000000_traffic.sql` in the database.
+Recording needs `SUPABASE_SECRET_KEY` on the server. Replacing that key also changes the salt, so visitors on that day can be counted twice.
 
 ## Deployment
 
-1. Complete the pre-launch replacements in `src/data/portfolio.ts`.
+1. Finish the list under "Perlu dibereskan" in the admin, including **Domain utama** in the SEO tab.
 2. Run `npm run lint && npm run typecheck && npm run test:smoke && npm run build`.
-3. Push the repository to your Git provider and import it into Vercel, or deploy to any platform that supports Next.js Node deployments.
-4. Set the production domain in `seo.url`, rebuild, and verify `/sitemap.xml`, `/robots.txt`, and social previews.
+3. Import the repository into Vercel, or deploy to any platform that supports Next.js Node deployments. Off Vercel, make sure the proxy in front of the app overwrites `X-Forwarded-For`, because visitors are told apart by it.
+4. Set the three Supabase variables there **before** building: the build reads content from the database. Leave the `TEST_` variables out.
+5. Check `/sitemap.xml`, `/robots.txt` and a social preview on the live domain.
