@@ -1,10 +1,9 @@
-import { ArrowDown, ArrowUp, Pencil, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ProjectThumb } from "@/components/admin/project-thumb";
+import { ProjectRows } from "@/components/admin/project-rows";
 import { PageHead, Segments } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/auth";
-import { hasProjectLink } from "@/lib/completeness";
 import { getAdminProjects } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Proyek" };
@@ -20,7 +19,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   const [{ status }, projects] = await Promise.all([searchParams, getAdminProjects()]);
   const filter = status === "tampil" || status === "draf" ? status : "semua";
   const visible = projects.filter(({ published }) => published).length;
-  const rows = projects.filter(({ published }) => filter === "semua" || published === (filter === "tampil"));
+  const count = { semua: projects.length, tampil: visible, draf: projects.length - visible }[filter];
 
   return (
     <>
@@ -38,39 +37,8 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         />
         <span className="mu sm">Tiga proyek teratas juga tampil di orbit halaman depan.</span>
       </div>
-      {rows.length ? (
-        <ol className="stack">
-          {rows.map((project) => (
-            <li key={project.id} className={`card pr${project.published ? "" : " draft"}`}>
-              <ProjectThumb project={project} />
-              <div className="prb">
-                <div className="row">
-                  {project.status ? <span className="chip">{project.status}</span> : null}
-                  {hasProjectLink(project) ? null : <span className="chip wa">Belum ada demo atau source</span>}
-                </div>
-                <h2>{project.title}</h2>
-                <p>{project.summary}</p>
-                <p className="mu sm">{project.stack.join(", ")}</p>
-              </div>
-              <div className="prs">
-                <div>
-                  <p><b>–</b><span className="mu sm">dibuka, 30 hari</span></p>
-                  <span className="row sm">
-                    {project.published ? "Tampil" : "Draf"}
-                    <button type="button" className="sw" role="switch" aria-checked={project.published} aria-label={`Tampilkan ${project.title}`} disabled />
-                  </span>
-                </div>
-                <div>
-                  <span className="row">
-                    <button type="button" className="icb" aria-label={`Naikkan ${project.title}`} disabled><ArrowUp size={18} strokeWidth={1.8} aria-hidden="true" /></button>
-                    <button type="button" className="icb" aria-label={`Turunkan ${project.title}`} disabled><ArrowDown size={18} strokeWidth={1.8} aria-hidden="true" /></button>
-                  </span>
-                  <Link className="btn" href={`/admin/proyek/${project.id}`} aria-label={`Edit ${project.title}`}><Pencil size={16} strokeWidth={1.8} aria-hidden="true" />Edit</Link>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+      {count ? (
+        <ProjectRows projects={projects} filter={filter} />
       ) : <div className="card blank"><p>{EMPTY[filter][0]}</p><p className="mu">{EMPTY[filter][1]}</p></div>}
     </>
   );

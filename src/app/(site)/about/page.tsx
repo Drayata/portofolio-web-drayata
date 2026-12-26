@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/about" },
-    openGraph: { siteName: seo.siteName, title, description, url: "/about", images: ["/opengraph-image.png"] },
-    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
+    openGraph: { siteName: seo.siteName, title, description, url: "/about", images: [seo.imageUrl] },
+    twitter: { card: "summary_large_image", title, description, images: [seo.imageUrl] },
   };
 }
 

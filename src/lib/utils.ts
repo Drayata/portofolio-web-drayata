@@ -26,3 +26,6 @@ export function publicLinks(links: readonly SocialLink[]) {
 export function projectStatus({ status, year }: Pick<Project, "status" | "year">) {
   return !year || status.toLowerCase().includes(year.toLowerCase()) ? status : `${status}, ${year}`;
 }
+
+export const slugify = (text: string) =>
+  text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 80).replace(/^-+|-+$/g, "");

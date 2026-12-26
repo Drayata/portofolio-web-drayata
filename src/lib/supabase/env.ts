@@ -8,5 +8,5 @@ if (Boolean(url) !== Boolean(key)) {
 /** Null when Supabase is not configured: the site then serves src/data/portfolio.ts and /admin stays closed. */
 export const supabaseEnv = url && key ? { url, key } : null;
 
-/** The browser never talks to Supabase itself, so page scripts do not need to read the session. */
+/** The browser only uploads images, with a one-time token, so page scripts never need to read the session. */
 export const sessionCookie = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } as const;
