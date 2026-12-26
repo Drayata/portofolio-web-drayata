@@ -45,6 +45,16 @@ npx playwright install chromium
 
 Project detail routes are statically generated from the `projects` array. Unknown slugs render the custom 404 page. Optional live/source actions render only when their URL is non-null.
 
+## Traffic
+
+The public pages report page views, time on screen and contact clicks to `/api/visit`, which stores them in Supabase. There is no third-party service and no cookie. `/admin` and `/admin/trafik` read the totals through the `traffic_report` database function; days and hours are in Asia/Jakarta.
+
+- **What a visitor is.** A hash of the IP address, the browser's user agent and a salt derived from `SUPABASE_SECRET_KEY` and the date. The hash changes every day, so "Pengunjung" over several days is the sum of each day's unique visitors, not the number of different people. Someone who comes back on three days counts three times.
+- **What is not stored.** IP addresses, user agents, query strings and full referrers. Only the source group (Google, LinkedIn, GitHub, Langsung, Lainnya) and the device type are kept.
+- **What is not counted.** Bots, `/admin`, `npm run dev`, browsers that send Global Privacy Control, and any browser signed in to the admin.
+
+Recording needs `SUPABASE_SECRET_KEY` on the server and `supabase/migrations/20261226000000_traffic.sql` in the database.
+
 ## Deployment
 
 1. Complete the pre-launch replacements in `src/data/portfolio.ts`.

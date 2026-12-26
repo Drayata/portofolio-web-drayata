@@ -1,3 +1,4 @@
+import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getProfile, getSeo, getSocialLinks, navigation } from "@/lib/content";
@@ -29,6 +30,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
       <SiteHeader siteName={seo.siteName} navigation={navigation} />
       {children}
       <SiteFooter />
+      <VisitTracker />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personData).replace(/</g, "\\u003c") }} />
     </>
   );

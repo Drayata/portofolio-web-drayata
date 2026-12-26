@@ -5,6 +5,7 @@ import { ProjectRows } from "@/components/admin/project-rows";
 import { PageHead, Segments } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminProjects } from "@/lib/content";
+import { getTraffic } from "@/lib/traffic";
 
 export const metadata: Metadata = { title: "Proyek" };
 
@@ -16,7 +17,7 @@ const EMPTY = {
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ status?: string | string[] }> }) {
   await requireAdmin();
-  const [{ status }, projects] = await Promise.all([searchParams, getAdminProjects()]);
+  const [{ status }, projects, traffic] = await Promise.all([searchParams, getAdminProjects(), getTraffic(30)]);
   const filter = status === "tampil" || status === "draf" ? status : "semua";
   const visible = projects.filter(({ published }) => published).length;
   const count = { semua: projects.length, tampil: visible, draf: projects.length - visible }[filter];
@@ -38,7 +39,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         <span className="mu sm">Tiga proyek teratas juga tampil di orbit halaman depan.</span>
       </div>
       {count ? (
-        <ProjectRows projects={projects} filter={filter} />
+        <ProjectRows projects={projects} filter={filter} views={traffic && Object.fromEntries(projects.map(({ id, slug }) => [id, traffic.pages[`/projects/${slug}`]?.views ?? 0]))} />
       ) : <div className="card blank"><p>{EMPTY[filter][0]}</p><p className="mu">{EMPTY[filter][1]}</p></div>}
     </>
   );

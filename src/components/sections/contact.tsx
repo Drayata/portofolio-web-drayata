@@ -13,12 +13,12 @@ export async function Contact() {
           <h2 id="contact-heading">Have an opportunity or an interesting problem? <em>Let’s talk.</em></h2>
           <p>I’m open to internship and junior web development roles where careful frontend work and thoughtful engineering matter.</p>
           <div className="actions">
-            <a href={`mailto:${profile.email}`} className="button button-primary"><Mail size={17} aria-hidden="true" /> Email me</a>
+            <a href={`mailto:${profile.email}`} className="button button-primary" data-channel="Email"><Mail size={17} aria-hidden="true" /> Email me</a>
             <CopyEmail email={profile.email} />
           </div>
-          <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a className="contact-email" data-channel="Email" href={`mailto:${profile.email}`}>{profile.email}</a>
           <div className="social-row">
-            {publicLinks(socialLinks).map((link) => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={15} aria-hidden="true" /></a>)}
+            {publicLinks(socialLinks).map((link) => <a key={link.label} data-channel={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={15} aria-hidden="true" /></a>)}
           </div>
         </div>
       </Reveal>

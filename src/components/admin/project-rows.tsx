@@ -4,13 +4,21 @@ import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { setProjectPublished } from "@/app/admin/(panel)/actions";
 import { hasProjectLink } from "@/lib/completeness";
+import { formatNumber } from "@/lib/format";
 import type { AdminProject } from "@/types/portfolio";
 import { OrderButtons } from "./fields";
 import { ProjectThumb } from "./project-thumb";
 import { Switch } from "./switch";
 import { useOrder } from "./use-order";
 
-export function ProjectRows({ projects, filter }: { projects: AdminProject[]; filter: "semua" | "tampil" | "draf" }) {
+type ProjectRowsProps = {
+  projects: AdminProject[];
+  filter: "semua" | "tampil" | "draf";
+  /** Page views per project id, or null when they could not be read. */
+  views: Record<string, number> | null;
+};
+
+export function ProjectRows({ projects, filter, views }: ProjectRowsProps) {
   const [ordered, swap] = useOrder("projects", projects, "Urutan proyek diperbarui");
   const rows = ordered.filter(({ published }) => filter === "semua" || published === (filter === "tampil"));
   return (
@@ -29,7 +37,7 @@ export function ProjectRows({ projects, filter }: { projects: AdminProject[]; fi
           </div>
           <div className="prs">
             <div>
-              <p><b>–</b><span className="mu sm">dibuka, 30 hari</span></p>
+              <p><b>{views ? formatNumber(views[project.id] ?? 0) : "–"}</b><span className="mu sm">dibuka, 30 hari</span></p>
               <span className="row sm">
                 <Switch
                   checked={project.published}
