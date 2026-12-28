@@ -85,12 +85,12 @@ export function IdentityForm({ source }: { source: Profile }) {
       <aside className="c4 stack" aria-label="Foto">
         <section className="card" aria-label="Foto profil">
           <CardHead title="Foto profil"><span className={`chip ${draft.imageUrl ? "ok" : "wa"}`}>{draft.imageUrl ? "Terisi" : "Kosong"}</span></CardHead>
-          <ImageField label="Foto profil" value={draft.imageUrl ?? ""} onChange={(imageUrl) => change({ imageUrl })} prompt="Taruh foto 4:5 di sini" shape="portrait" sizes="420px" />
+          <ImageField label="Foto profil" value={draft.imageUrl ?? ""} onChange={(imageUrl) => change({ imageUrl })} prompt="Taruh foto 4:5 di sini" shape="portrait" />
           <p className="mu sm" style={{ marginTop: 14 }}>Selama kosong, halaman About menampilkan monogram {draft.monogram}.</p>
         </section>
         <section className="card" aria-label="Foto hero">
           <CardHead title="Foto hero"><span className="chip">{draft.heroImageUrl ? "Terisi" : "Opsional"}</span></CardHead>
-          <ImageField label="Foto hero" value={draft.heroImageUrl ?? ""} onChange={(heroImageUrl) => change({ heroImageUrl })} prompt="Taruh foto berlatar transparan di sini" shape="tall" sizes="420px" />
+          <ImageField label="Foto hero" value={draft.heroImageUrl ?? ""} onChange={(heroImageUrl) => change({ heroImageUrl })} prompt="Taruh foto berlatar transparan di sini" shape="tall" />
           <p className="mu sm" style={{ marginTop: 14 }}>Tampil di tengah orbit halaman depan. Selama kosong, orbit menampilkan bola batu.</p>
         </section>
       </aside>
@@ -178,7 +178,7 @@ export function SeoForm({ source }: { source: Seo }) {
           <p className="mu">{shorten(seo.description, 158)}</p>
         </section>
         <figure className="card og">
-          <ImageField label="Gambar pratinjau" value={seo.imageUrl} onChange={(imageUrl) => change({ imageUrl })} prompt="Taruh gambar 1200 × 630 di sini" shape="wide" sizes="(max-width: 1260px) 100vw, 520px" fallback={DEFAULT_SHARE_IMAGE} />
+          <ImageField label="Gambar pratinjau" value={seo.imageUrl} onChange={(imageUrl) => change({ imageUrl })} prompt="Taruh gambar 1200 × 630 di sini" shape="wide" fallback={DEFAULT_SHARE_IMAGE} format="image/jpeg" />
           <figcaption className="mu sm">Gambar saat tautan situs dibagikan di WhatsApp atau LinkedIn. JPG atau PNG paling aman, ukuran 1200 × 630.</figcaption>
         </figure>
       </aside>

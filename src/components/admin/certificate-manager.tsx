@@ -78,7 +78,7 @@ export function CertificateManager({ certificates, hide, selectedId }: { certifi
               <li key={item.id}>
                 <Link className="card" href={`/admin/sertifikat?id=${item.id}`} scroll={false} aria-current={current ? "true" : undefined}>
                   <span className="thumb">
-                    {item.imageUrl ? <Image src={item.imageUrl} alt="" fill sizes="(max-width: 680px) 100vw, 380px" /> : <Award size={40} strokeWidth={1.4} aria-hidden="true" />}
+                    {item.imageUrl ? <Image src={item.imageUrl} alt="" fill unoptimized /> : <Award size={40} strokeWidth={1.4} aria-hidden="true" />}
                   </span>
                   <span className="body">
                     <b>{item.title || "Tanpa nama"}</b>
@@ -101,7 +101,7 @@ export function CertificateManager({ certificates, hide, selectedId }: { certifi
           </div>
           <div className="f">
             <span className="lb">Gambar</span>
-            <ImageField key={id ?? NEW} label="Gambar sertifikat" value={draft.imageUrl} onChange={(imageUrl) => change({ imageUrl })} prompt="Taruh gambar sertifikat di sini" shape="tall" sizes="500px" />
+            <ImageField key={id ?? NEW} label="Gambar sertifikat" value={draft.imageUrl} onChange={(imageUrl) => change({ imageUrl })} prompt="Taruh gambar sertifikat di sini" shape="tall" />
           </div>
           <Field label="Nama sertifikat" value={draft.title} onChange={(title) => change({ title })} placeholder="Sesuai yang tertulis di sertifikat" />
           <div className="two">

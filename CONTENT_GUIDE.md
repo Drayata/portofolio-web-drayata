@@ -51,7 +51,7 @@ Certificates with a missing or example name, issuer or date count as unfinished.
 
 ## Images
 
-JPG, PNG, WebP or AVIF, at most 5 MB.
+JPG, PNG, WebP or AVIF, at most 5 MB. Images over 300 KB are resized to at most 2400 px and saved as WebP before the upload (the share image as JPEG). Safari cannot write WebP, so upload large images from Chrome, Edge or Firefox.
 
 | Image | Works best |
 | --- | --- |

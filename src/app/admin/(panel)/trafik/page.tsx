@@ -73,7 +73,7 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
           <CardHead title="Pengunjung dan halaman dibuka" info={<VisitorsInfo />}>
             {data ? <Legend items={[["Halaman dibuka", "var(--ink)"], ["Pengunjung", "var(--h2)"]]} /> : null}
           </CardHead>
-          {data ? <TrafficChart key={range.key} buckets={data.buckets} kind="lines" /> : <NoTraffic failed={failed}>Grafik muncul setelah ada kunjungan.</NoTraffic>}
+          {data ? <TrafficChart key={range.key} buckets={data.buckets} kind="lines" /> : <NoTraffic failed={failed}>Grafik muncul setelah ada kunjungan. Browser yang masuk ke admin dan situs dari npm run dev tidak dihitung.</NoTraffic>}
         </section>
         <section className="card dk c4" aria-label="Alur ke kontak">
           <CardHead title="Alur ke kontak">{data ? <span className="mu sm">{formatShare(contactVisitors, visitors)} berakhir di kontak</span> : null}</CardHead>

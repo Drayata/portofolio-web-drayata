@@ -8,13 +8,16 @@ const projectRoutes = [
 
 const pages = ["/", "/about", "/certifications"];
 
-test("projects page opens case studies from anywhere on the card", async ({ page }) => {
+test("projects page opens case studies from anywhere on the card", async ({ page, request }) => {
+  // Projects are edited in the admin, so the sitemap says how many there are.
+  const published = (await (await request.get("/sitemap.xml")).text()).match(/\/projects\/[^<]+/g) ?? [];
+  expect(published.length).toBeGreaterThan(0);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Indra Surya Adinata");
-  await expect(page.locator("#work article")).toHaveCount(3);
-  await expect(page.getByRole("link", { name: /View case study/i })).toHaveCount(3);
+  await expect(page.locator("#work article")).toHaveCount(published.length);
+  await expect(page.getByRole("link", { name: /View case study/i })).toHaveCount(published.length);
   await page.locator("#work article").first().click({ position: { x: 60, y: 60 } });
-  await expect(page).toHaveURL(projectRoutes[0]);
+  await expect(page).toHaveURL(published[0] ?? "");
   await page.locator("main").getByRole("link", { name: "All projects" }).first().click();
   await expect(page).toHaveURL("/");
 });
