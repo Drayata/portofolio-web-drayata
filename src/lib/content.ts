@@ -49,7 +49,7 @@ const COLUMNS = {
   profile: "name, monogram, role, supportingRole:supporting_role, location, timezone, availability, contactText:contact_text, headline, description, email, about, education, exploring, heroImageUrl:hero_image_url, imageUrl:image_url",
   seo: "siteName:site_name, url, title, description, keywords, imageUrl:image_url",
   socialLinks: "label, href",
-  projects: "slug, title, shortTitle:short_title, summary, role, stack, category, year, status, preview, imageUrl:image_url, liveUrl:live_url, sourceUrl:source_url, context, objective, responsibilities, constraints, approach, features, decisions, reflection, outcome, gallery",
+  projects: "slug, title, shortTitle:short_title, summary, role, stack, category, year, status, preview, imageUrl:image_url, extraImages:extra_images, liveUrl:live_url, sourceUrl:source_url, context, objective, responsibilities, constraints, approach, features, decisions, reflection, outcome, gallery",
   certifications: "title, issuer, issuedAt:issued_at, credentialUrl:credential_url, imageUrl:image_url",
   skills: "category, items",
   timeline: "period, title, description, type",

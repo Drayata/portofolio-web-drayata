@@ -8,7 +8,7 @@ import type { Project } from "@/types/portfolio";
 export const metadata: Metadata = { title: "Tambah proyek" };
 
 const BLANK: Project = {
-  slug: "", title: "", shortTitle: "", summary: "", role: "", stack: [], category: "", year: "", status: "", preview: "marketplace", imageUrl: "",
+  slug: "", title: "", shortTitle: "", summary: "", role: "", stack: [], category: "", year: "", status: "", preview: "marketplace", imageUrl: "", extraImages: [],
   liveUrl: null, sourceUrl: null, context: "", objective: "", responsibilities: [], constraints: [], approach: [], features: [],
   decisions: [], reflection: "", outcome: "", gallery: [],
 };

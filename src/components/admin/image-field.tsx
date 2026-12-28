@@ -55,6 +55,9 @@ export function ImageField({ label, value, onChange, prompt, shape, fallback = "
   const [error, setError] = useState("");
   const [over, setOver] = useState(false);
   const mounted = useRef(false);
+  // An upload takes a while, and in a list the other images may have changed by the time it ends.
+  const latest = useRef(onChange);
+  useEffect(() => { latest.current = onChange; });
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
@@ -67,7 +70,7 @@ export function ImageField({ label, value, onChange, prompt, shape, fallback = "
     try {
       const url = await upload(file, format);
       // The form may show another record by now.
-      if (mounted.current) onChange(url);
+      if (mounted.current) latest.current(url);
     } catch (reason) {
       if (mounted.current) setError(reason instanceof UploadError ? reason.message : "Gambar gagal diunggah. Periksa koneksi lalu coba lagi.");
     } finally {

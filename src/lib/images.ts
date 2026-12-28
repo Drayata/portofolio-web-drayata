@@ -1,5 +1,7 @@
 // Shared by the upload field in the browser and the checks on the server.
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** The cover included. The database holds the same limit. */
+export const MAX_PROJECT_IMAGES = 5;
 export const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" } as const;
 export const DEFAULT_SHARE_IMAGE = "/opengraph-image.png";
 const MEDIA_PATH = "/storage/v1/object/public/media/";

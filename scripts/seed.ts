@@ -38,8 +38,8 @@ if (await count("site_settings")) {
   await fill("certifications", ordered(certifications.map(({ issuedAt, credentialUrl, imageUrl: image, ...rest }) => (
     { ...rest, issued_at: issuedAt, credential_url: credentialUrl, image_url: image }
   ))));
-  await fill("projects", ordered(projects.map(({ shortTitle, imageUrl: image, liveUrl, sourceUrl, ...rest }) => (
-    { ...rest, short_title: shortTitle, image_url: image ?? "", live_url: liveUrl, source_url: sourceUrl, published: true }
+  await fill("projects", ordered(projects.map(({ shortTitle, imageUrl: image, extraImages, liveUrl, sourceUrl, ...rest }) => (
+    { ...rest, short_title: shortTitle, image_url: image ?? "", extra_images: extraImages ?? [], live_url: liveUrl, source_url: sourceUrl, published: true }
   ))));
   // Content reads treat a missing profile as "not seeded yet", so it goes in after every list.
   const { supportingRole, contactText, heroImageUrl, imageUrl, ...profileRest } = profile;

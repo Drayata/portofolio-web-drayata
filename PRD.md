@@ -76,6 +76,7 @@ Requirements:
 - **PUB-7** Every page has its own title, description, canonical address and share image, plus JSON-LD where it exists today.
 - **PUB-8** Filters on `/projects` live in the address (`q`, `category`, `technology`), so a filtered list can be shared and survives going back. The page is static and lists every project without JavaScript.
 - **PUB-9** Categories are typed in the admin and compared without case. A project without one appears only under "All".
+- **PUB-10** With two or more images, up to 5, a case study shows them in a showcase, the cover first. Each one opens at full size.
 
 ## 3. Admin
 
@@ -100,7 +101,8 @@ Requirements:
 - **ADM-5** A failed save keeps what was typed and says what went wrong.
 - **ADM-6** Filters, time range and tabs live in the address, so a reload or bookmark keeps them.
 - **ADM-7** Uploads accept JPG, PNG, WebP and AVIF up to 5 MB. The server checks the real file type. Images over 300 KB are made smaller in the browser first.
-- **ADM-8** Replacing or removing an image deletes the old file from storage after the save succeeds.
+- **ADM-8** Replacing or removing an image deletes the old file from storage after the save succeeds. Deleting a project deletes all of its images.
+- **ADM-9** A project holds at most 5 images. The first in the list is the cover.
 
 ### Content completeness
 

@@ -137,6 +137,7 @@ Design from 360px up. Only tables may scroll sideways, inside their own containe
 | Project card | `projects/project-card.tsx` | The whole card opens the case study, while other links stay clickable above it. Even cards are black on the home page |
 | Project browser | `projects/project-browser.tsx` | Search, technology menu and category pills above a grid of `compact` cards, two per row. All cards are white here, because filtering would shuffle the black ones. No reveal effect while filtering |
 | Illustration | `projects/project-visual.tsx` | Drawn in CSS and sized in `em`, so one drawing fits every size. Used while there is no image |
+| Project showcase | `projects/project-showcase.tsx` | Replaces the single image on a case study once a project has two or more. A row that scrolls and snaps, with arrows and a counter. Each image opens at full size |
 | Section heading | `ui/section-heading.tsx` | Title and an optional short line |
 | Reveal | `ui/reveal.tsx` | Fades content in once. Never for the hero or anything needed at once |
 | Contact panel | `sections/contact.tsx` | The only contact block. Other pages link to `/about#contact` |
@@ -158,6 +159,7 @@ Reuse these before writing a new one. All are in `src/components/admin/`.
 | List that can be added to, removed from and reordered | `ListEditor`, `OrderButtons` |
 | Setting that saves on click | `Switch`: moves at once, returns if the save fails |
 | Image | `ImageField` |
+| All images of a project | `ProjectImages` |
 | Form state and saving | `useDraft`, `SaveStatus`, `UnsavedGuard` |
 | Result of an action | `toast()`: 2.6 seconds, 6 for a failure |
 | Something that cannot be undone | `ConfirmDialog`: focus starts on "Batal" |
@@ -232,7 +234,7 @@ Plain SVG and CSS, no library.
 
 | Image | Shape |
 | --- | --- |
-| Project | 2:1, 4:3 on phones; cropped to fill, so keep the subject in the middle |
+| Project | 2:1, 4:3 on phones; cropped to fill, so keep the subject in the middle. In the showcase: shown whole, in a 16:9 frame, 4:3 on phones |
 | Portrait | 4:5 |
 | Hero cut-out | Transparent background, stands on the bottom edge |
 | Certificate | Shown whole in a 4:3 frame |
