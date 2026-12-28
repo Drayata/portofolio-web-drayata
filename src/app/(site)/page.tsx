@@ -1,8 +1,9 @@
 import { Hero } from "@/components/sections/hero";
 import { Work } from "@/components/sections/work";
-import { profile, seo } from "@/data/portfolio";
+import { getProfile, getSeo } from "@/lib/content";
 
-export default function Home() {
+export default async function Home() {
+  const [profile, seo] = await Promise.all([getProfile(), getSeo()]);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebSite",

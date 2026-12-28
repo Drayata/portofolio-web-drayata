@@ -4,9 +4,10 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { navigation, seo } from "@/data/portfolio";
 
-export function SiteHeader() {
+type SiteHeaderProps = { siteName: string; navigation: ReadonlyArray<{ label: string; href: string }> };
+
+export function SiteHeader({ siteName, navigation }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -47,13 +48,13 @@ export function SiteHeader() {
         <Link
           href="/"
           className="wordmark"
-          aria-label={`${seo.siteName}, home`}
+          aria-label={`${siteName}, home`}
         >
-          {seo.siteName}<sup aria-hidden="true">°</sup>
+          {siteName}<sup aria-hidden="true">°</sup>
         </Link>
         <div className="desktop-nav">
           {navigation.map((item) => {
-            const active = item.href === "/" ? pathname === "/" || pathname.startsWith("/projects/") : pathname === item.href;
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}

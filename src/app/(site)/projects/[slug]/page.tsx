@@ -4,17 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProjectVisual } from "@/components/projects/project-visual";
-import { profile, projects, seo } from "@/data/portfolio";
+import { getProfile, getProjects, getSeo } from "@/lib/content";
 import { projectStatus } from "@/lib/utils";
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return projects.map(({ slug }) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getProjects()).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, projects, seo] = await Promise.all([params, getProjects(), getSeo()]);
   const project = projects.find((item) => item.slug === slug);
   if (!project) return {};
   const title = `${project.title} — Case Study`;
@@ -22,13 +22,13 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     title,
     description: project.summary,
     alternates: { canonical: `/projects/${project.slug}` },
-    openGraph: { siteName: seo.siteName, title, description: project.summary, url: `/projects/${project.slug}`, images: ["/opengraph-image.png"] },
-    twitter: { card: "summary_large_image", title, description: project.summary, images: ["/opengraph-image.png"] },
+    openGraph: { siteName: seo.siteName, title, description: project.summary, url: `/projects/${project.slug}`, images: [seo.imageUrl] },
+    twitter: { card: "summary_large_image", title, description: project.summary, images: [seo.imageUrl] },
   };
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
-  const { slug } = await params;
+  const [{ slug }, profile, projects, seo] = await Promise.all([params, getProfile(), getProjects(), getSeo()]);
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
   const index = projects.findIndex((item) => item.slug === project.slug);
@@ -46,7 +46,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   return (
     <main id="main-content">
       <header className="container case-header">
-        <Link href="/" className="text-link"><ArrowLeft size={16} aria-hidden="true" /> All projects</Link>
+        <Link href="/projects" className="text-link"><ArrowLeft size={16} aria-hidden="true" /> All projects</Link>
         <h1 className="page-title">{project.title}</h1>
         <p>{project.summary}</p>
         {project.liveUrl || project.sourceUrl ? (
@@ -99,9 +99,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         </article>
       </div>
       <div className="container">
-        <Link href={`/projects/${nextProject.slug}`} className="next-project"><span><small>Next case study</small>{nextProject.title}</span><ArrowRight aria-hidden="true" /></Link>
+        {nextProject.slug === project.slug ? null : <Link href={`/projects/${nextProject.slug}`} className="next-project"><span><small>Next case study</small>{nextProject.title}</span><ArrowRight aria-hidden="true" /></Link>}
       </div>
-      <section className="container case-cta"><p>Want to discuss the thinking behind this work?</p><div className="actions"><Link href="/about#contact" className="button button-primary">Contact me</Link><Link href="/" className="button button-secondary">All projects</Link></div></section>
+      <section className="container case-cta"><p>Want to discuss the thinking behind this work?</p><div className="actions"><Link href="/about#contact" className="button button-primary">Contact me</Link><Link href="/projects" className="button button-secondary">All projects</Link></div></section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(projectData).replace(/</g, "\\u003c") }} />
     </main>
   );

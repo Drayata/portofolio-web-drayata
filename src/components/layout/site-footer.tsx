@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { navigation, profile } from "@/data/portfolio";
+import { getProfile, navigation } from "@/lib/content";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const profile = await getProfile();
   return (
     <footer className="site-footer">
       <div className="container footer-grid">

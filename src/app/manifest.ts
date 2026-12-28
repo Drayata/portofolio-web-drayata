@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { profile, seo } from "@/data/portfolio";
+import { getProfile, getSeo } from "@/lib/content";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const [profile, seo] = await Promise.all([getProfile(), getSeo()]);
   return {
     name: `${seo.siteName} — ${profile.name} Portfolio`,
     short_name: seo.siteName,

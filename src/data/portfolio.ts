@@ -15,6 +15,8 @@ export const profile: Profile = {
   location: "Indonesia",
   timezone: "Western Indonesia Time (UTC+7)",
   availability: "Open to internship and junior web development opportunities",
+  contactText:
+    "I’m open to internship and junior web development roles where careful frontend work and thoughtful engineering matter.",
   headline: "builds for the web.",
   description:
     "I turn ideas into responsive, accessible, and reliable web products—with equal attention to interface details and the engineering behind them.",
@@ -38,7 +40,7 @@ export const socialLinks: SocialLink[] = [
 ];
 
 export const navigation = [
-  { label: "Projects", href: "/" },
+  { label: "Projects", href: "/projects" },
   { label: "About", href: "/about" },
   { label: "Certifications", href: "/certifications" },
 ] as const;
@@ -63,6 +65,7 @@ export const seo = {
     "Next.js Developer",
     "Universitas Jenderal Soedirman",
   ],
+  imageUrl: "/opengraph-image.png",
 } as const;
 
 export const projects: Project[] = [
@@ -74,6 +77,7 @@ export const projects: Project[] = [
       "A digital-services marketplace connecting small businesses with content creators for promotional work.",
     role: "Full-stack Developer",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase"],
+    category: "Web app",
     year: "In development",
     status: "Academic Project",
     preview: "marketplace",
@@ -154,6 +158,7 @@ export const projects: Project[] = [
       "A relational database system for structured bus booking flows and dependable data integrity.",
     role: "Database Designer & Developer",
     stack: ["Oracle SQL", "PL/SQL", "Relational Database Design"],
+    category: "Database",
     year: "Academic project",
     status: "Academic Project",
     preview: "database",
@@ -235,6 +240,7 @@ export const projects: Project[] = [
       "A mobile productivity concept combining flexible habits, focus sessions, alarms, and notes.",
     role: "Mobile App Developer",
     stack: ["Flutter", "Dart"],
+    category: "Mobile app",
     year: "In progress",
     status: "Concept / In progress",
     preview: "focus",

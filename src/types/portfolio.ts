@@ -16,6 +16,7 @@ export type Project = {
   summary: string;
   role: string;
   stack: string[];
+  category: string;
   year: string;
   status: string;
   preview: "marketplace" | "database" | "focus";
@@ -57,6 +58,7 @@ export type Profile = {
   location: string;
   timezone: string;
   availability: string;
+  contactText: string;
   headline: string;
   description: string;
   email: string;
@@ -65,4 +67,36 @@ export type Profile = {
   exploring: readonly string[];
   heroImageUrl?: string;
   imageUrl?: string;
+};
+
+export type SkillGroup = {
+  category: string;
+  items: readonly string[];
+};
+
+export type Seo = {
+  siteName: string;
+  url: string;
+  title: string;
+  description: string;
+  keywords: readonly string[];
+  imageUrl: string;
+};
+
+/** Rows as the admin sees them: with ids, drafts included. */
+export type WithId<T> = T & { id: string };
+export type AdminProject = WithId<Project> & { published: boolean; firstPublishedAt: string | null };
+export type SiteSettings = { hideIncompleteCertifications: boolean };
+
+/** What every admin Server Action answers. */
+export type Result<Data = void> = { ok: true; data: Data } | { ok: false; message: string };
+
+export type SiteContent = {
+  profile: Profile;
+  seo: Seo;
+  socialLinks: readonly SocialLink[];
+  projects: readonly Project[];
+  certifications: readonly Certification[];
+  skills: readonly SkillGroup[];
+  timeline: readonly TimelineItem[];
 };

@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import * as data from "../src/data/portfolio";
+import { categoriesOf, filterProjects, technologiesOf } from "../src/lib/project-filter";
 
 const projectRoutes = [
   "/projects/ruang-usaha-kita",
@@ -6,27 +8,90 @@ const projectRoutes = [
   "/projects/focusflow-productivity-app",
 ];
 
-const pages = ["/", "/about", "/certifications"];
+const pages = ["/", "/projects", "/about", "/certifications"];
 
-test("projects page opens case studies from anywhere on the card", async ({ page }) => {
+test("home page shows the first five projects and opens case studies from anywhere on the card", async ({ page, request }) => {
+  // Projects are edited in the admin, so the sitemap says how many there are.
+  const published = (await (await request.get("/sitemap.xml")).text()).match(/\/projects\/[^<]+/g) ?? [];
+  expect(published.length).toBeGreaterThan(0);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Indra Surya Adinata");
-  await expect(page.locator("#work article")).toHaveCount(3);
-  await expect(page.getByRole("link", { name: /View case study/i })).toHaveCount(3);
+  await expect(page.locator("#work article")).toHaveCount(Math.min(5, published.length));
+  await expect(page.getByRole("link", { name: /View case study/i })).toHaveCount(Math.min(5, published.length));
   await page.locator("#work article").first().click({ position: { x: 60, y: 60 } });
-  await expect(page).toHaveURL(projectRoutes[0]);
+  await expect(page).toHaveURL(published[0] ?? "");
   await page.locator("main").getByRole("link", { name: "All projects" }).first().click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/projects");
+  await expect(page.locator(".project-grid article")).toHaveCount(published.length);
+  await page.goto("/");
+  await page.getByRole("link", { name: "View all projects" }).click();
+  await expect(page).toHaveURL("/projects");
 });
 
-test("primary navigation reaches all three pages and marks the current one", async ({ page }) => {
+test("the projects page filters by text, category and technology and keeps it in the address", async ({ page }) => {
+  await page.goto("/projects");
+  const cards = page.locator(".project-grid article");
+  const search = page.getByRole("searchbox", { name: "Search projects" });
+  const total = await cards.count();
+  const title = await cards.last().getByRole("heading").innerText();
+
+  await search.pressSequentially(title);
+  await expect(search).toHaveValue(title);
+  await expect(cards.filter({ hasText: title })).toHaveCount(1);
+  await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe(title);
+  await page.reload();
+  await expect(search).toHaveValue(title);
+  await cards.filter({ hasText: title }).click({ position: { x: 60, y: 60 } });
+  await expect(page).toHaveURL(/\/projects\/./);
+  await page.goBack();
+  await expect(search).toHaveValue(title);
+
+  await search.fill("no project has these words");
+  await expect(page.getByText("No projects match these filters.")).toBeVisible();
+  await expect(cards).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(cards).toHaveCount(total);
+  await expect(search).toBeFocused();
+  await expect(page).toHaveURL("/projects");
+
+  const category = page.getByRole("group", { name: "Category" }).getByRole("button").nth(1);
+  await category.click();
+  await expect(category).toHaveAttribute("aria-pressed", "true");
+  await expect(cards).toHaveCount(Number(await category.locator("span").innerText()));
+  // The menu link leads to the same page without filters, so the field and the buttons must follow.
+  await search.fill("a");
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(cards).toHaveCount(total);
+  await expect(search).toHaveValue("");
+
+  const technology = page.getByRole("combobox", { name: "Technology" });
+  await technology.selectOption({ index: 1 });
+  const name = await technology.inputValue();
+  await expect(page).toHaveURL(/technology=/);
+  for (const text of await cards.allInnerTexts()) expect(text).toContain(name);
+});
+
+test("project search matches every word, ignores case and keeps the order", () => {
+  const [first, second, third] = data.projects;
+  const projects = [first, second, { ...third, category: "web APP" }];
+  const find = (change: object) => filterProjects(projects, { query: "", category: "", technology: "", ...change }).map(({ slug }) => slug);
+  expect(find({})).toEqual(projects.map(({ slug }) => slug));
+  expect(find({ query: "  SUPABASE marketplace " })).toEqual([first.slug]);
+  expect(find({ query: "supabase flutter" })).toEqual([]);
+  expect(find({ category: "Web app" })).toEqual([first.slug, third.slug]);
+  expect(find({ category: "Web app", technology: "dart" })).toEqual([third.slug]);
+  expect(categoriesOf([...projects, { category: "" }])).toEqual([{ name: "Web app", count: 2 }, { name: "Database", count: 1 }]);
+  expect(technologiesOf([{ stack: ["b", "A"] }, { stack: ["a", "c"] }])).toEqual(["A", "b", "c"]);
+});
+
+test("primary navigation reaches all pages and marks the current one", async ({ page }) => {
   const issues: string[] = [];
   page.on("console", (message) => {
     if (["error", "warning"].includes(message.type())) issues.push(message.text());
   });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  for (const [label, url] of [["About", "/about"], ["Certifications", "/certifications"], ["Projects", "/"]]) {
+  for (const [label, url] of [["About", "/about"], ["Certifications", "/certifications"], ["Projects", "/projects"]]) {
     await nav.getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL(url);
     await expect(nav.locator('[aria-current="page"]')).toHaveText(label);
@@ -58,6 +123,16 @@ test("old resume URL redirects and custom 404 renders", async ({ page }) => {
   await page.goto("/projects/not-a-real-project");
   await expect(page.getByRole("heading", { name: "This route is outside the map." })).toBeVisible();
 });
+
+for (const path of ["/not-a-real-page", "/projects/not-a-real-project"]) {
+  test(`${path} returns 404 inside a single site header and footer`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "This route is outside the map." })).toBeVisible();
+    await expect(page.locator(".site-header")).toHaveCount(1);
+    await expect(page.locator(".site-footer")).toHaveCount(1);
+  });
+}
 
 test("mobile menu is keyboard-dismissible and pages do not overflow", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });

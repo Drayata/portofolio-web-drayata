@@ -1,9 +1,14 @@
 import { ArrowDown, ArrowUpRight, Award, UserRound } from "lucide-react";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { OrbitScene, type OrbitLabel } from "@/components/ui/orbit-scene";
-import { profile, projects, skills } from "@/data/portfolio";
+import { getProfile, getProjects, getSkills } from "@/lib/content";
 
-export function Hero() {
+/** The orbit paints CSS backgrounds, so it needs the address of the small optimized copy. */
+const orbitImage = (src: string) => getImageProps({ src, alt: "", width: 256, height: 128 }).props.src;
+
+export async function Hero() {
+  const [profile, projects, skills] = await Promise.all([getProfile(), getProjects(), getSkills()]);
   const labels = [0, 1, 2].flatMap<OrbitLabel>((index) => {
     const project = projects[index];
     const group = skills[index];
@@ -26,7 +31,7 @@ export function Hero() {
         </div>
       </div>
 
-      <OrbitScene labels={labels} images={projects.slice(0, 3).map((project) => project.imageUrl || `/orbit/${project.preview}.webp`)} figureUrl={profile.heroImageUrl} />
+      <OrbitScene labels={labels} images={projects.slice(0, 3).map((project) => (project.imageUrl ? orbitImage(project.imageUrl) : `/orbit/${project.preview}.webp`))} figureUrl={profile.heroImageUrl} />
 
       <svg className="hero-lines" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
         <path d="M208 366C208 540 290 662 480 662" />

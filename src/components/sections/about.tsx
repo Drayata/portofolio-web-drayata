@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { profile } from "@/data/portfolio";
+import { getProfile } from "@/lib/content";
 
-export function About() {
+export async function About() {
+  const profile = await getProfile();
   return (
     <section className="container page" aria-labelledby="about-heading">
       <div className="about-grid">
