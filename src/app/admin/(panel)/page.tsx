@@ -81,7 +81,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </section>
         <section className="card c8 col" aria-label="Grafik pengunjung">
           <CardHead title={`Pengunjung per ${range.days > 31 ? "minggu" : "hari"}`}>{data && peak ? <span className="mu sm">{formatNumber(data.current.visitors)} pengunjung, puncak {peak.label}</span> : null}</CardHead>
-          {data ? <TrafficChart key={range.key} buckets={data.buckets} kind="bars" /> : <NoTraffic failed={failed}>Grafik muncul setelah ada kunjungan.</NoTraffic>}
+          {data ? <TrafficChart key={range.key} buckets={data.buckets} kind="bars" /> : <NoTraffic failed={failed}>Grafik muncul setelah ada kunjungan. Browser yang masuk ke admin dan situs dari npm run dev tidak dihitung.</NoTraffic>}
         </section>
         <section className="card c7" aria-label="Jam ramai">
           <CardHead title="Jam ramai">{data ? <span className="mu sm">{busiest(data.hours)}</span> : null}</CardHead>

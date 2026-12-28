@@ -87,7 +87,7 @@ The public pages report page views, time on screen and contact clicks to `/api/v
 
 - **What a visitor is.** A hash of the IP address, the browser's user agent and a salt derived from `SUPABASE_SECRET_KEY` and the date. The hash changes every day, so "Pengunjung" over several days is the sum of each day's unique visitors, not the number of different people. Someone who comes back on three days counts three times.
 - **What is not stored.** IP addresses, user agents, query strings and full referrers. Only the source group (Google, LinkedIn, GitHub, Langsung, Lainnya) and the device type are kept.
-- **What is not counted.** Bots, `/admin`, `npm run dev`, browsers that send Global Privacy Control, and any browser signed in to the admin.
+- **What is not counted.** Bots, `/admin`, `npm run dev`, browsers that send Global Privacy Control, and any browser signed in to the admin. To see a visit locally, run `npm run build && npm start` and open the site in a private window.
 
 Recording needs `SUPABASE_SECRET_KEY` on the server. Replacing that key also changes the salt, so visitors on that day can be counted twice.
 

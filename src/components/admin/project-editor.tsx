@@ -137,7 +137,7 @@ export function ProjectEditor({ project: source, id, published, slugLocked }: Pr
             </label>
             <div className="f">
               <span className="lb">Tangkapan layar</span>
-              <ImageField label="Tangkapan layar" value={project.imageUrl ?? ""} onChange={(imageUrl) => change({ imageUrl })} prompt="Taruh gambar WebP atau AVIF di sini" sizes="700px" />
+              <ImageField label="Tangkapan layar" value={project.imageUrl ?? ""} onChange={(imageUrl) => change({ imageUrl })} prompt="Taruh gambar WebP atau AVIF di sini" />
             </div>
           </Section>
           <Section title="Studi kasus" hint="Konteks, tujuan, hasil, dan refleksi">

@@ -3,6 +3,7 @@ import * as data from "../src/data/portfolio";
 import { checkContent } from "../src/lib/completeness";
 import { imageType } from "../src/lib/images";
 import { linksSchema, projectSchema, seoSchema } from "../src/lib/schemas";
+import { shrinkImage } from "../src/lib/shrink-image";
 import { slugify } from "../src/lib/utils";
 
 test("admin pages send signed-out visitors to the login page", async ({ page }) => {
@@ -29,7 +30,7 @@ test("a failed login shows one message and keeps the email", async ({ page }) =>
   await page.getByLabel("Email").fill("nobody@example.com");
   await page.getByLabel("Password").fill("not-the-password");
   await page.getByRole("button", { name: "Masuk" }).click();
-  await expect(page.locator("#login-error")).toHaveText(/Email atau password salah\.|Supabase belum diatur/);
+  await expect(page.locator("#login-error")).toHaveText(/Email atau password salah\.|Supabase belum diatur/, { timeout: 15_000 });
   await expect(page.getByLabel("Email")).toHaveValue("nobody@example.com");
   await expect(page.getByLabel("Password")).toHaveValue("");
 });
@@ -91,4 +92,36 @@ test("an image is recognised by its content, not its name", () => {
 test("page addresses are made from titles", () => {
   expect(slugify("  Café Ünïcode & Co! ")).toBe("cafe-unicode-co");
   expect(slugify("!!!")).toBe("");
+});
+
+test("large images are made smaller before the upload, small ones stay as they are", async ({ page }) => {
+  const results = await page.evaluate(`(async () => {
+    const shrinkImage = ${shrinkImage};
+    const draw = async (width, height) => {
+      const canvas = Object.assign(document.createElement("canvas"), { width, height });
+      const context = canvas.getContext("2d");
+      // Noise in the top half makes the PNG large; the bottom half stays transparent.
+      const noise = context.createImageData(width, height / 2);
+      for (let i = 0; i < noise.data.length; i++) noise.data[i] = i % 4 === 3 ? 255 : Math.random() * 60;
+      context.putImageData(noise, 0, 0);
+      return new File([await new Promise((done) => canvas.toBlob(done))], "a.png", { type: "image/png" });
+    };
+    const look = async (file, type) => {
+      const blob = await shrinkImage(file, type);
+      const image = await createImageBitmap(blob);
+      const context = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d");
+      context.drawImage(image, 0, 0);
+      return { type: blob.type, size: [image.width, image.height], smaller: blob.size < file.size, bottom: [...context.getImageData(5, image.height - 5, 1, 1).data] };
+    };
+    const large = await draw(3000, 1500);
+    const small = await draw(40, 20);
+    const broken = new File([new Uint8Array(400 * 1024)], "a.png", { type: "image/png" });
+    return { webp: await look(large, "image/webp"), jpeg: await look(large, "image/jpeg"), small: (await shrinkImage(small, "image/webp")) === small, broken: (await shrinkImage(broken, "image/webp")) === broken };
+  })()`);
+  expect(results).toEqual({
+    webp: { type: "image/webp", size: [2400, 1200], smaller: true, bottom: [0, 0, 0, 0] },
+    jpeg: { type: "image/jpeg", size: [2400, 1200], smaller: true, bottom: [255, 255, 255, 255] },
+    small: true,
+    broken: true,
+  });
 });

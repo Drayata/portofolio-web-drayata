@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { finishUpload, startUpload } from "@/app/admin/(panel)/actions";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/images";
+import { shrinkImage } from "@/lib/shrink-image";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 
@@ -15,9 +16,10 @@ type ImageFieldProps = {
   /** Shown while there is no image. */
   prompt: string;
   shape?: "portrait" | "tall" | "wide";
-  sizes: string;
   /** What "remove" goes back to, when that is not an empty value. */
   fallback?: string;
+  /** What a large image is saved as. Share images stay JPEG, because not every app that shows a link reads WebP. */
+  format?: "image/webp" | "image/jpeg";
 };
 
 let bucket: Promise<ReturnType<SupabaseClient["storage"]["from"]>> | undefined;
@@ -33,21 +35,22 @@ class UploadError extends Error {}
 
 /** Uploads as soon as a file is chosen; the new address is stored when the form is saved. */
 // shortcut: an image that is uploaded but never saved stays in the bucket, add a cleanup job if storage fills up.
-async function upload(file: File) {
+async function upload(file: File, format: "image/webp" | "image/jpeg") {
   if (!Object.hasOwn(IMAGE_TYPES, file.type)) throw new UploadError("Pakai gambar JPG, PNG, WebP, atau AVIF.");
   if (file.size > MAX_IMAGE_BYTES) throw new UploadError(`Ukuran gambar ${(file.size / 1024 / 1024).toFixed(1).replace(".", ",")} MB. Maksimal 5 MB.`);
   if (!supabaseEnv) throw new UploadError("Supabase belum diatur.");
-  const start = await startUpload({ type: file.type, size: file.size });
+  const image = await shrinkImage(file, format);
+  const start = await startUpload({ type: image.type, size: image.size });
   if (!start.ok) throw new UploadError(start.message);
   const media = await mediaBucket(supabaseEnv);
-  const { error } = await media.uploadToSignedUrl(start.data.name, start.data.token, file, { cacheControl: "31536000" });
+  const { error } = await media.uploadToSignedUrl(start.data.name, start.data.token, image, { cacheControl: "31536000" });
   if (error) throw error;
   const done = await finishUpload(start.data.name);
   if (!done.ok) throw new UploadError(done.message);
   return done.data;
 }
 
-export function ImageField({ label, value, onChange, prompt, shape, sizes, fallback = "" }: ImageFieldProps) {
+export function ImageField({ label, value, onChange, prompt, shape, fallback = "", format = "image/webp" }: ImageFieldProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [over, setOver] = useState(false);
@@ -62,7 +65,7 @@ export function ImageField({ label, value, onChange, prompt, shape, sizes, fallb
     setBusy(true);
     setError("");
     try {
-      const url = await upload(file);
+      const url = await upload(file, format);
       // The form may show another record by now.
       if (mounted.current) onChange(url);
     } catch (reason) {
@@ -90,7 +93,8 @@ export function ImageField({ label, value, onChange, prompt, shape, sizes, fallb
           onClick={(event) => { if (busy) event.preventDefault(); }}
           onChange={(event) => { void choose(event.target.files?.[0]); event.target.value = ""; }}
         />
-        {value ? <Image src={value} alt={`${label} saat ini`} fill sizes={sizes} /> : <span>{prompt}</span>}
+        {/* unoptimized here and in the other admin previews: straight from storage, without the 7 seconds Next.js allows for a download. */}
+        {value ? <Image src={value} alt={`${label} saat ini`} fill unoptimized /> : <span>{prompt}</span>}
         {busy ? <span className="chip">Mengunggah…</span> : null}
       </label>
       <div className="row drop-info">
