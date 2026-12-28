@@ -36,7 +36,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
             { href: "/admin/proyek?status=draf", label: `Draf ${projects.length - visible}`, active: filter === "draf" },
           ]}
         />
-        <span className="mu sm">Tiga proyek teratas juga tampil di orbit halaman depan.</span>
+        <span className="mu sm">Lima proyek teratas yang tampil masuk halaman depan, tiga di antaranya juga ke orbit.</span>
       </div>
       {count ? (
         <ProjectRows projects={projects} filter={filter} views={traffic && Object.fromEntries(projects.map(({ id, slug }) => [id, traffic.pages[`/projects/${slug}`]?.views ?? 0]))} />

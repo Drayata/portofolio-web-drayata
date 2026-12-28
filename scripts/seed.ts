@@ -42,7 +42,7 @@ if (await count("site_settings")) {
     { ...rest, short_title: shortTitle, image_url: image ?? "", live_url: liveUrl, source_url: sourceUrl, published: true }
   ))));
   // Content reads treat a missing profile as "not seeded yet", so it goes in after every list.
-  const { supportingRole, heroImageUrl, imageUrl, ...profileRest } = profile;
-  await fill("site_profile", [{ ...profileRest, supporting_role: supportingRole, hero_image_url: heroImageUrl ?? "", image_url: imageUrl ?? "" }]);
+  const { supportingRole, contactText, heroImageUrl, imageUrl, ...profileRest } = profile;
+  await fill("site_profile", [{ ...profileRest, supporting_role: supportingRole, contact_text: contactText, hero_image_url: heroImageUrl ?? "", image_url: imageUrl ?? "" }]);
   await fill("site_settings", [{}]);
 }

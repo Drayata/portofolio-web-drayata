@@ -76,7 +76,8 @@ export function IdentityForm({ source }: { source: Profile }) {
         <div className="two"><Field label="Monogram" {...text("monogram")} hint="Tampil di About selama foto kosong." /><Field label="Peran pendukung" {...text("supportingRole")} /></div>
         <Field label="Kalimat setelah nama" {...text("headline")} hint="Tampil miring di judul halaman depan." />
         <Field label="Deskripsi halaman depan" {...text("description")} rows={3} />
-        <Field label="Ketersediaan" {...text("availability")} />
+        <Field label="Ketersediaan" {...text("availability")} hint="Tampil di halaman depan." />
+        <Field label="Kalimat ajakan kontak" {...text("contactText")} rows={3} hint="Tampil di bagian kontak halaman About." />
         <Field label="Tentang saya" {...text("about")} rows={8} />
         <Field label="Pendidikan" {...text("education")} />
         <div className="f"><span className="lb">Sedang dipelajari</span><Chips label="Sedang dipelajari" boxed items={draft.exploring} onChange={(exploring) => change({ exploring })} /></div>

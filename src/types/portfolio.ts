@@ -16,6 +16,7 @@ export type Project = {
   summary: string;
   role: string;
   stack: string[];
+  category: string;
   year: string;
   status: string;
   preview: "marketplace" | "database" | "focus";
@@ -57,6 +58,7 @@ export type Profile = {
   location: string;
   timezone: string;
   availability: string;
+  contactText: string;
   headline: string;
   description: string;
   email: string;

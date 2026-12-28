@@ -10,7 +10,7 @@ const db = supabaseEnv && secret ? createClient(supabaseEnv.url, secret, { auth:
 if (supabaseEnv && !secret && process.env.NODE_ENV === "production") console.error("Visits are not recorded: SUPABASE_SECRET_KEY is missing.");
 
 const MAX_BYTES = 1024;
-const FIXED_PATHS = ["/", "/about", "/certifications"];
+const FIXED_PATHS = ["/", "/projects", "/about", "/certifications"];
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" });
 
 /** One visitor for one day. The salt changes at midnight in Jakarta, so without the secret key days cannot be linked. */

@@ -57,9 +57,9 @@ function Blocks<Key extends "body" | "caption", Item extends { title: string } &
 
 const linkHint = (url: string | null, shown: boolean) => (!url ? "Kosong, tombol disembunyikan." : shown ? "Valid, tombol akan tampil." : "Belum valid. Awali dengan https://");
 
-type ProjectEditorProps = { project: Project; id: string | null; published?: boolean; slugLocked?: boolean };
+type ProjectEditorProps = { project: Project; id: string | null; published?: boolean; slugLocked?: boolean; categories: readonly string[] };
 
-export function ProjectEditor({ project: source, id, published, slugLocked }: ProjectEditorProps) {
+export function ProjectEditor({ project: source, id, published, slugLocked, categories }: ProjectEditorProps) {
   const router = useRouter();
   const { draft: project, change, reset, save, dirty, saving } = useDraft(source, id ?? "baru");
   const [asking, setAsking] = useState(false);
@@ -72,6 +72,7 @@ export function ProjectEditor({ project: source, id, published, slugLocked }: Pr
   const checks = [
     { name: "Ringkasan", ok: length >= 40 && length <= 140, state: length > 140 ? "terlalu panjang" : length < 40 ? "terlalu pendek" : "pas" },
     { name: "Stack", ok: project.stack.length > 0, state: `${project.stack.length} teknologi` },
+    { name: "Kategori", ok: Boolean(project.category.trim()), state: project.category.trim() || "belum diisi" },
     { name: "Studi kasus", ok: hasCaseStudy(project), state: hasCaseStudy(project) ? "lengkap" : "ada yang kosong" },
     { name: "Demo atau source", ok: hasProjectLink(project), state: hasProjectLink(project) ? "ada" : "belum ada" },
     { name: "Tangkapan layar", ok: Boolean(project.imageUrl), state: project.imageUrl ? "ada" : "memakai ilustrasi" },
@@ -120,7 +121,10 @@ export function ProjectEditor({ project: source, id, published, slugLocked }: Pr
               <Field label="Peran" {...bind("role")} />
               <Field label="Status" {...bind("status")} />
             </div>
-            <Field label="Tahun" {...bind("year")} hint="Boleh tahun atau keterangan, misalnya “In development”." />
+            <div className="two">
+              <Field label="Kategori" {...bind("category")} suggestions={categories} placeholder="Web app" hint="Dipakai untuk menyaring di halaman Projects." />
+              <Field label="Tahun" {...bind("year")} hint="Boleh tahun atau keterangan, misalnya “In development”." />
+            </div>
             <div className="f"><span className="lb">Stack</span><Chips label="Stack" boxed items={project.stack} onChange={(stack) => change({ stack })} /></div>
           </Section>
           <Section title="Tautan dan gambar" hint="Tombol hanya muncul di situs kalau tautannya valid" open>
@@ -159,7 +163,7 @@ export function ProjectEditor({ project: source, id, published, slugLocked }: Pr
           <article className="card preview">
             <ProjectThumb project={project} />
             <div>
-              <p className="mu sm">{projectStatus(project)}</p>
+              <p className="mu sm">{[project.category, projectStatus(project)].filter(Boolean).join(" · ")}</p>
               <h3>{project.title || "Judul proyek"}</h3>
               <p className="summary">{project.summary || "Ringkasan singkat muncul di sini."}</p>
               <p className="mu meta">{[project.role, project.stack.join(", ")].filter(Boolean).map((text) => `${text}.`).join(" ")}</p>

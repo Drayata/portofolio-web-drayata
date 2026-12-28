@@ -15,7 +15,8 @@ import { CHANNELS, DEVICES } from "@/lib/visits";
 export const metadata: Metadata = { title: "Trafik" };
 
 const FIXED_PAGES = [
-  { title: "Projects", path: "/" },
+  { title: "Home", path: "/" },
+  { title: "Projects", path: "/projects" },
   { title: "About", path: "/about" },
   { title: "Certifications", path: "/certifications" },
 ];

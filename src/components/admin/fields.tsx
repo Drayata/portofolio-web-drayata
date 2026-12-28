@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type FieldProps = {
@@ -14,14 +14,18 @@ type FieldProps = {
   hint?: ReactNode;
   badge?: ReactNode;
   readOnly?: boolean;
+  /** Values to choose from while typing. Anything else is still allowed. */
+  suggestions?: readonly string[];
 };
 
-export function Field({ label, value, onChange, type = "text", rows, placeholder, hint, badge, readOnly }: FieldProps) {
+export function Field({ label, value, onChange, type = "text", rows, placeholder, hint, badge, readOnly, suggestions }: FieldProps) {
+  const listId = useId();
   const common = { className: "in", value, placeholder, readOnly, onChange: (event: { target: { value: string } }) => onChange(event.target.value) };
   return (
     <label className="f">
       <span className="lb">{label}{badge}</span>
-      {rows ? <textarea {...common} rows={rows} /> : <input {...common} type={type} />}
+      {rows ? <textarea {...common} rows={rows} /> : <input {...common} type={type} list={suggestions?.length ? listId : undefined} />}
+      {suggestions?.length ? <datalist id={listId}>{suggestions.map((item) => <option key={item} value={item} />)}</datalist> : null}
       {hint ? <small>{hint}</small> : null}
     </label>
   );

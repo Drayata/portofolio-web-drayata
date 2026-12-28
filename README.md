@@ -2,7 +2,7 @@
 
 A personal portfolio built with Next.js App Router, strict TypeScript and Tailwind CSS, with a private admin at `/admin` for its content and traffic. Content, sign-in and images live in Supabase. Without Supabase the site serves the starting content in `src/data/portfolio.ts` and the admin stays closed.
 
-To change what the site says, see [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md).
+To change what the site says, see [`CONTENT_GUIDE.md`](CONTENT_GUIDE.md). Before changing the code, read [`PRD.md`](PRD.md) for what it must do and [`DESIGN.md`](DESIGN.md) for how it must look.
 
 ## Local development
 
@@ -53,7 +53,7 @@ npx playwright install chromium
 
 ### Tests that need a database
 
-`npm run test:smoke` starts the development server, which uses the Supabase project in `.env.local`. Tests that need more than you have configured are skipped, and their names say what is missing:
+`npm run test:smoke` starts the development server, which uses the Supabase project in `.env.local`. Stop `npm start` first: the tests reuse whatever runs on port 3000, and some need the development server. Tests that need more than you have configured are skipped, and their names say what is missing:
 
 | Variables in `.env.local` | What they add |
 | --- | --- |
@@ -65,7 +65,7 @@ The draft test creates one draft project named `test-draft-…` and deletes it a
 
 ## Structure
 
-- `src/app/(site)` — public pages: Projects `/`, About `/about`, Certifications `/certifications`, case studies `/projects/[slug]`
+- `src/app/(site)` — public pages: home `/`, all projects `/projects`, About `/about`, Certifications `/certifications`, case studies `/projects/[slug]`
 - `src/app/admin` — the admin, its Server Actions (`(panel)/actions.ts`) and its own stylesheet, scoped to `.ad`
 - `src/app/api/visit` — records visits
 - `src/components` — `sections`, `projects`, `layout` and `ui` for the public site, `admin` for the admin
