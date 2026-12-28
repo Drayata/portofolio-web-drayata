@@ -6,11 +6,12 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { deleteProject, saveProject } from "@/app/admin/(panel)/actions";
 import { capitalize, hasCaseStudy, hasProjectLink, isWebUrl } from "@/lib/completeness";
+import { MAX_PROJECT_IMAGES } from "@/lib/images";
 import { projectStatus, slugify } from "@/lib/utils";
 import type { Project } from "@/types/portfolio";
 import { ConfirmDialog } from "./confirm-dialog";
 import { Chips, Field, ListEditor, SaveStatus } from "./fields";
-import { ImageField } from "./image-field";
+import { ProjectImages } from "./project-images";
 import { ProjectThumb } from "./project-thumb";
 import { PageHead } from "./ui";
 import { UnsavedGuard } from "./unsaved-guard";
@@ -66,6 +67,7 @@ export function ProjectEditor({ project: source, id, published, slugLocked, cate
   const [deleting, setDeleting] = useState(false);
   const bind = <Key extends keyof Project>(key: Key) => ({ value: project[key], onChange: (value: Project[Key]) => change({ [key]: value } as Partial<Project>) });
 
+  const images = [project.imageUrl ?? "", ...(project.extraImages ?? [])].filter(Boolean);
   const live = isWebUrl(project.liveUrl);
   const sourceCode = isWebUrl(project.sourceUrl);
   const length = project.summary.length;
@@ -75,7 +77,7 @@ export function ProjectEditor({ project: source, id, published, slugLocked, cate
     { name: "Kategori", ok: Boolean(project.category.trim()), state: project.category.trim() || "belum diisi" },
     { name: "Studi kasus", ok: hasCaseStudy(project), state: hasCaseStudy(project) ? "lengkap" : "ada yang kosong" },
     { name: "Demo atau source", ok: hasProjectLink(project), state: hasProjectLink(project) ? "ada" : "belum ada" },
-    { name: "Tangkapan layar", ok: Boolean(project.imageUrl), state: project.imageUrl ? "ada" : "memakai ilustrasi" },
+    { name: "Gambar", ok: images.length > 0, state: images.length ? `${images.length} dari ${MAX_PROJECT_IMAGES}` : "memakai ilustrasi" },
   ];
 
   function changeTitle(title: string) {
@@ -137,11 +139,12 @@ export function ProjectEditor({ project: source, id, published, slugLocked, cate
               <span className="select"><select className="in" value={project.preview} onChange={(event) => change({ preview: event.target.value as Project["preview"] })}>
                 {Object.entries(PREVIEWS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
               </select><ChevronDown size={18} strokeWidth={1.8} aria-hidden="true" /></span>
-              <small>Tampil selama tangkapan layar kosong.</small>
+              <small>Tampil selama belum ada gambar.</small>
             </label>
             <div className="f">
-              <span className="lb">Tangkapan layar</span>
-              <ImageField label="Tangkapan layar" value={project.imageUrl ?? ""} onChange={(imageUrl) => change({ imageUrl })} prompt="Taruh gambar WebP atau AVIF di sini" />
+              <span className="lb">Gambar proyek</span>
+              <small>Maksimal {MAX_PROJECT_IMAGES}. Gambar pertama jadi sampul di kartu; semuanya tampil di halaman studi kasus.</small>
+              <ProjectImages images={images} onChange={([imageUrl = "", ...extraImages]) => change({ imageUrl, extraImages })} />
             </div>
           </Section>
           <Section title="Studi kasus" hint="Konteks, tujuan, hasil, dan refleksi">

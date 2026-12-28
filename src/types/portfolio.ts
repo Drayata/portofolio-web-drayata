@@ -20,7 +20,10 @@ export type Project = {
   year: string;
   status: string;
   preview: "marketplace" | "database" | "focus";
+  /** The cover: cards, the orbit and the top of the case study. */
   imageUrl?: string;
+  /** Only on the case study, after the cover. */
+  extraImages?: string[];
   liveUrl: string | null;
   sourceUrl: string | null;
   context: string;

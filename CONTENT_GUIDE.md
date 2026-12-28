@@ -43,7 +43,7 @@ The menu (Projects, About, Certifications) is the one piece of content that stay
 - **Order.** The up and down buttons set the order everywhere. The first five published projects are on the home page, the first three also in the hero orbit, and all of them on `/projects`.
 - **Category.** Visitors filter by it on `/projects`. Reuse a suggested one where it fits. Without a category the project appears only under "All". The technology filter uses the stack.
 - **Links.** Leave the demo or source link empty to hide its button.
-- **Images.** An uploaded screenshot replaces the illustration on the card, the case study and the orbit. Without one, the chosen illustration stays.
+- **Images.** Up to 5 per project. The first is the cover: it replaces the illustration on the card, the case study and the orbit. With two or more, the case study shows all of them in a row that visitors swipe through, where 16:9 fits best. The arrow buttons change the order. Without an image, the chosen illustration stays.
 - **Deleting** cannot be undone. Switch a project to draft to hide it instead.
 
 ## Certificates

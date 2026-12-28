@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, GitBranch } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProjectShowcase } from "@/components/projects/project-showcase";
 import { ProjectVisual } from "@/components/projects/project-visual";
 import { getProfile, getProjects, getSeo } from "@/lib/content";
 import { projectStatus } from "@/lib/utils";
@@ -33,6 +34,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   if (!project) notFound();
   const index = projects.findIndex((item) => item.slug === project.slug);
   const nextProject = projects[(index + 1) % projects.length];
+  const images = [project.imageUrl ?? "", ...(project.extraImages ?? [])].filter(Boolean);
   const projectData = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -56,10 +58,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </div>
         ) : null}
       </header>
+      {images.length > 1 ? <ProjectShowcase key={project.slug} title={project.title} images={images} /> : null}
       <div className="container">
-        <div className="case-visual">
-          {project.imageUrl ? <Image src={project.imageUrl} alt="" fill sizes="(max-width: 1240px) 100vw, 1240px" preload /> : <ProjectVisual type={project.preview} />}
-        </div>
+        {images.length > 1 ? null : (
+          <div className="case-visual">
+            {images.length ? <Image src={images[0]} alt="" fill sizes="(max-width: 1240px) 100vw, 1240px" preload /> : <ProjectVisual type={project.preview} />}
+          </div>
+        )}
         <dl className="facts">
           <div><dt>Role</dt><dd>{project.role}</dd></div>
           <div><dt>Status</dt><dd>{projectStatus(project)}</dd></div>

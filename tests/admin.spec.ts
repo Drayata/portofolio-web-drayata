@@ -64,11 +64,14 @@ test("the starting content passes 10 of 21 checks", () => {
 
 test("saved content is checked on the server", () => {
   const [project] = data.projects;
-  const save = (change: object) => projectSchema.safeParse({ ...project, imageUrl: "", ...change });
+  const save = (change: object) => projectSchema.safeParse({ ...project, imageUrl: "", extraImages: [], ...change });
   expect(save({}).success).toBe(true);
   for (const liveUrl of ["javascript:alert(1)", "ftp://example.com", "example.com"]) expect(save({ liveUrl }).success, liveUrl).toBe(false);
   for (const slug of ["", "Has Space", "../admin", "-dash"]) expect(save({ slug }).success, slug).toBe(false);
   for (const imageUrl of ["https://example.com/a.png", "//example.com/a.png", "data:image/png;base64,AA"]) expect(save({ imageUrl }).success, imageUrl).toBe(false);
+  expect(save({ extraImages: ["/a.png", "", "/b.png"] }).data?.extraImages).toEqual(["/a.png", "/b.png"]);
+  expect(save({ extraImages: ["https://example.com/a.png"] }).success).toBe(false);
+  expect(save({ extraImages: Array(5).fill("/a.png") }).error?.issues[0].message).toBe("Maksimal 5 gambar per proyek.");
   expect(save({ features: [" One ", "", "Two"], liveUrl: "" }).data).toMatchObject({ features: ["One", "Two"], liveUrl: null });
   expect(save({ approach: [{ title: "", body: "Text" }] }).error?.issues[0].message).toBe("Setiap langkah pendekatan perlu judul.");
 

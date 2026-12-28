@@ -83,21 +83,25 @@ async function nextOrder(db: SupabaseClient, table: string) {
 
 // Projects and certificates ---------------------------------------------------
 
+type ItemImages = { image_url: string; extra_images?: string[] };
+const imageColumns = (table: string) => (table === "projects" ? "image_url, extra_images" : "image_url");
+const imagesOf = (row: ItemImages) => [row.image_url, ...(row.extra_images ?? [])];
+
 /** Adds a row when id is null, otherwise updates it. Returns the cleaned values, so the form shows what was stored. */
-async function saveItem<Data extends { imageUrl: string }>(db: SupabaseClient, table: string, id: string | null, data: Data): Promise<Data & { id: string }> {
+async function saveItem<Data extends { imageUrl: string; extraImages?: string[] }>(db: SupabaseClient, table: string, id: string | null, data: Data): Promise<Data & { id: string }> {
   if (!id) {
     const added = rowOf(await db.from(table).insert({ ...toRow(data), sort_order: await nextOrder(db, table) }).select("id").single<{ id: string }>());
     return { ...data, id: added.id };
   }
-  const old = rowOf(await db.from(table).select("image_url").eq("id", id).maybeSingle<{ image_url: string }>());
+  const old = rowOf(await db.from(table).select(imageColumns(table)).eq("id", id).maybeSingle<ItemImages>());
   rowOf(await db.from(table).update(toRow(data)).eq("id", id).select("id").maybeSingle());
-  await removeImages(db, [old.image_url], [data.imageUrl]);
+  await removeImages(db, imagesOf(old), [data.imageUrl, ...(data.extraImages ?? [])]);
   return { ...data, id };
 }
 
 async function deleteItem(db: SupabaseClient, table: string, id: string) {
-  const old = rowOf(await db.from(table).delete().eq("id", id).select("image_url").maybeSingle<{ image_url: string }>());
-  await removeImages(db, [old.image_url]);
+  const old = rowOf(await db.from(table).delete().eq("id", id).select(imageColumns(table)).maybeSingle<ItemImages>());
+  await removeImages(db, imagesOf(old));
 }
 
 export async function saveProject(id: string | null, input: unknown) {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isWebUrl } from "@/lib/completeness";
-import { DEFAULT_SHARE_IMAGE, FILE_NAME, IMAGE_TYPES, MAX_IMAGE_BYTES, mediaFile } from "@/lib/images";
+import { DEFAULT_SHARE_IMAGE, FILE_NAME, IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_PROJECT_IMAGES, mediaFile } from "@/lib/images";
 import type { Certification, Profile, Project, Seo } from "@/types/portfolio";
 
 // Every rule for what the admin may save. Server Actions run these; the browser never decides.
@@ -32,6 +32,7 @@ export const projectSchema = z.object({
   category: optional("Kategori", 40),
   preview: z.enum(["marketplace", "database", "focus"]),
   imageUrl: image,
+  extraImages: z.array(image).max(MAX_PROJECT_IMAGES - 1, `Maksimal ${MAX_PROJECT_IMAGES} gambar per proyek.`).transform((urls) => urls.filter(Boolean)),
   liveUrl: webUrl("Tautan demo").nullable().transform((value) => value || null),
   sourceUrl: webUrl("Tautan source code").nullable().transform((value) => value || null),
   context: optional("Konteks", 5000),
