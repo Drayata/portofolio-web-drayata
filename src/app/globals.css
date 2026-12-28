@@ -948,10 +948,12 @@ button {
 .case-visual {
   border-radius: var(--radius);
 }
-/* Slides are as wide as the container, so the next one shows at the edge of the screen. */
+.showcase-frame {
+  position: relative;
+}
+/* Slides fill the frame, so only the selected image shows. */
 .showcase-track {
-  margin: -8px 0;
-  padding: 8px max(24px, (100% - var(--container)) / 2);
+  border-radius: var(--radius);
   display: flex;
   gap: 16px;
   overflow-x: auto;
@@ -976,6 +978,11 @@ button {
 .showcase-track img {
   object-fit: contain;
 }
+/* The image would cover a ring on the link, so the track shows it. */
+.showcase-track:has(a:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
 .showcase-bar {
   margin-top: 20px;
   display: flex;
@@ -988,11 +995,14 @@ button {
   letter-spacing: -0.015em;
 }
 .showcase-bar p {
-  margin-inline: auto 12px;
+  margin-left: auto;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.showcase-bar button {
+.showcase-frame button {
+  position: absolute;
+  top: calc(50% - 24px);
+  left: 16px;
   width: 48px;
   height: 48px;
   display: grid;
@@ -1007,15 +1017,19 @@ button {
     opacity 0.2s ease,
     transform 0.14s var(--ease-out);
 }
-.showcase-bar button:active {
+.showcase-frame button:last-child {
+  right: 16px;
+  left: auto;
+}
+.showcase-frame button:active {
   transform: scale(0.97);
 }
-.showcase-bar [aria-disabled="true"] {
+.showcase-frame [aria-disabled="true"] {
   cursor: default;
   opacity: 0.35;
 }
 @media (hover: hover) and (pointer: fine) {
-  .showcase-bar [aria-disabled="false"]:hover {
+  .showcase-frame [aria-disabled="false"]:hover {
     border-color: var(--text);
   }
 }
@@ -1290,13 +1304,18 @@ button {
     aspect-ratio: 4 / 3;
     border-radius: 20px;
   }
-  .showcase-track {
-    padding-inline: 16px;
-    gap: 8px;
+  .showcase-track,
+  .showcase-track a {
+    border-radius: 20px;
   }
   .showcase-track a {
     aspect-ratio: 4 / 3;
-    border-radius: 20px;
+  }
+  .showcase-frame button {
+    left: 8px;
+  }
+  .showcase-frame button:last-child {
+    right: 8px;
   }
   .project-card-body {
     padding: 22px 14px 18px;

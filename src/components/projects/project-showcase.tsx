@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 
-/** All images of a project in one row. The browser does the scrolling, so swiping and the keyboard work without JavaScript. */
+/** All images of a project, one at a time. The browser does the scrolling, so swiping and the keyboard work without JavaScript. */
 export function ProjectShowcase({ title, images }: { title: string; images: readonly string[] }) {
   const track = useRef<HTMLUListElement>(null);
   // Where the last click is heading, so quick clicks add up while the row is still moving.
@@ -26,20 +26,22 @@ export function ProjectShowcase({ title, images }: { title: string; images: read
 
   return (
     <section className="showcase" aria-labelledby="showcase-title">
-      <ul ref={track} className="showcase-track" onScroll={(event) => follow(event.currentTarget)}>
-        {images.map((url, index) => (
-          <li key={url}>
-            <a href={url} target="_blank" rel="noreferrer">
-              <Image src={url} alt={`${title}, image ${index + 1} of ${images.length}, open full size`} fill sizes="(max-width: 1240px) 100vw, 1240px" preload={index === 0} />
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div className="container showcase-frame">
+        <ul ref={track} className="showcase-track" onScroll={(event) => follow(event.currentTarget)}>
+          {images.map((url, index) => (
+            <li key={url}>
+              <a href={url} target="_blank" rel="noreferrer">
+                <Image src={url} alt={`${title}, image ${index + 1} of ${images.length}, open full size`} fill sizes="(max-width: 1240px) 100vw, 1240px" preload={index === 0} />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button type="button" aria-label="Previous image" aria-disabled={current === 0} onClick={() => go(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
+        <button type="button" aria-label="Next image" aria-disabled={current === images.length - 1} onClick={() => go(1)}><ChevronRight size={20} aria-hidden="true" /></button>
+      </div>
       <div className="container showcase-bar">
         <h2 id="showcase-title">Project showcase</h2>
         <p role="status"><span className="sr-only">Image </span>{current + 1} / {images.length}</p>
-        <button type="button" aria-label="Previous image" aria-disabled={current === 0} onClick={() => go(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
-        <button type="button" aria-label="Next image" aria-disabled={current === images.length - 1} onClick={() => go(1)}><ChevronRight size={20} aria-hidden="true" /></button>
       </div>
     </section>
   );

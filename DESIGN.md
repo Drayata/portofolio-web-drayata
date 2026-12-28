@@ -137,7 +137,7 @@ Design from 360px up. Only tables may scroll sideways, inside their own containe
 | Project card | `projects/project-card.tsx` | The whole card opens the case study, while other links stay clickable above it. Even cards are black on the home page |
 | Project browser | `projects/project-browser.tsx` | Search, technology menu and category pills above a grid of `compact` cards, two per row. All cards are white here, because filtering would shuffle the black ones. No reveal effect while filtering |
 | Illustration | `projects/project-visual.tsx` | Drawn in CSS and sized in `em`, so one drawing fits every size. Used while there is no image |
-| Project showcase | `projects/project-showcase.tsx` | Replaces the single image on a case study once a project has two or more. A row that scrolls and snaps, with arrows and a counter. Each image opens at full size |
+| Project showcase | `projects/project-showcase.tsx` | Replaces the single image on a case study once a project has two or more. Shows one image at a time in a row that scrolls and snaps. Arrows sit on the image, the counter below it. Each image opens at full size |
 | Section heading | `ui/section-heading.tsx` | Title and an optional short line |
 | Reveal | `ui/reveal.tsx` | Fades content in once. Never for the hero or anything needed at once |
 | Contact panel | `sections/contact.tsx` | The only contact block. Other pages link to `/about#contact` |
