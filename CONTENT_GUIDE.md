@@ -23,7 +23,7 @@ The Dashboard only checks that a value is filled in and well formed. Read the em
 | Content | Screen |
 | --- | --- |
 | Email and social links | Profil & situs, Tautan |
-| Name, headline, availability, biography, education, photos | Profil & situs, Identitas |
+| Name, headline, availability, contact sentence, biography, education, photos | Profil & situs, Identitas |
 | Skills and timeline | Profil & situs, Skill dan timeline |
 | Google title and description, domain, keywords, share image | Profil & situs, SEO |
 | Projects and case studies | Proyek |
@@ -40,7 +40,8 @@ The menu (Projects, About, Certifications) is the one piece of content that stay
 3. Turn on **Tampil** in the project list to publish it.
 
 - **Address.** It is made from the title. It can be changed until the project is first published, and is locked after that so shared links keep working.
-- **Order.** The up and down buttons set the order on the home page, in the hero orbit (first three) and in "Next case study".
+- **Order.** The up and down buttons set the order everywhere. The first five published projects are on the home page, the first three also in the hero orbit, and all of them on `/projects`.
+- **Category.** Visitors filter by it on `/projects`. Reuse a suggested one where it fits. Without a category the project appears only under "All". The technology filter uses the stack.
 - **Links.** Leave the demo or source link empty to hide its button.
 - **Images.** An uploaded screenshot replaces the illustration on the card, the case study and the orbit. Without one, the chosen illustration stays.
 - **Deleting** cannot be undone. Switch a project to draft to hide it instead.

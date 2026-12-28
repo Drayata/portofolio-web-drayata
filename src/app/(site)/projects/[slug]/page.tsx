@@ -46,7 +46,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   return (
     <main id="main-content">
       <header className="container case-header">
-        <Link href="/" className="text-link"><ArrowLeft size={16} aria-hidden="true" /> All projects</Link>
+        <Link href="/projects" className="text-link"><ArrowLeft size={16} aria-hidden="true" /> All projects</Link>
         <h1 className="page-title">{project.title}</h1>
         <p>{project.summary}</p>
         {project.liveUrl || project.sourceUrl ? (
@@ -101,7 +101,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <div className="container">
         {nextProject.slug === project.slug ? null : <Link href={`/projects/${nextProject.slug}`} className="next-project"><span><small>Next case study</small>{nextProject.title}</span><ArrowRight aria-hidden="true" /></Link>}
       </div>
-      <section className="container case-cta"><p>Want to discuss the thinking behind this work?</p><div className="actions"><Link href="/about#contact" className="button button-primary">Contact me</Link><Link href="/" className="button button-secondary">All projects</Link></div></section>
+      <section className="container case-cta"><p>Want to discuss the thinking behind this work?</p><div className="actions"><Link href="/about#contact" className="button button-primary">Contact me</Link><Link href="/projects" className="button button-secondary">All projects</Link></div></section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(projectData).replace(/</g, "\\u003c") }} />
     </main>
   );

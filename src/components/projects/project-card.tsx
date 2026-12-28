@@ -2,23 +2,26 @@ import { ArrowRight, ArrowUpRight, GitBranch } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { projectStatus } from "@/lib/utils";
-import type { Project } from "@/types/portfolio";
+import type { ProjectSummary } from "@/lib/project-filter";
 import { ProjectVisual } from "./project-visual";
 
-export function ProjectCard({ project }: { project: Project }) {
+/** `compact` is the smaller card on /projects, where the page title sits directly above the cards. */
+export function ProjectCard({ project, compact }: { project: ProjectSummary; compact?: boolean }) {
+  const Title = compact ? "h2" : "h3";
+  const meta = [project.role, project.stack.join(", ")].filter(Boolean).map((text) => `${text}.`).join(" ");
   return (
     <article className="project-card">
       <div className="project-card-visual">
-        {project.imageUrl ? <Image src={project.imageUrl} alt="" fill sizes="(max-width: 1240px) 100vw, 1216px" /> : <ProjectVisual type={project.preview} />}
+        {project.imageUrl ? <Image src={project.imageUrl} alt="" fill sizes={compact ? "(max-width: 767px) 100vw, 600px" : "(max-width: 1240px) 100vw, 1216px"} /> : <ProjectVisual type={project.preview} />}
       </div>
       <div className="project-card-body">
         <div>
-          <p className="project-status">{projectStatus(project)}</p>
-          <h3>{project.title}</h3>
+          <p className="project-status">{[project.category, projectStatus(project)].filter(Boolean).join(" · ")}</p>
+          <Title>{project.title}</Title>
         </div>
         <div>
           <p className="project-summary">{project.summary}</p>
-          <p className="project-stack">{project.role}. {project.stack.join(", ")}.</p>
+          <p className="project-stack">{meta}</p>
           <div className="actions">
             <Link href={`/projects/${project.slug}`} className="button button-primary project-card-link" aria-label={`View case study: ${project.title}`}>
               View case study <ArrowRight size={16} aria-hidden="true" />

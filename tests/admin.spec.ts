@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import * as data from "../src/data/portfolio";
 import { checkContent } from "../src/lib/completeness";
 import { imageType } from "../src/lib/images";
-import { linksSchema, projectSchema, seoSchema } from "../src/lib/schemas";
+import { identitySchema, linksSchema, projectSchema, seoSchema } from "../src/lib/schemas";
 import { shrinkImage } from "../src/lib/shrink-image";
 import { slugify } from "../src/lib/utils";
 
@@ -77,6 +77,9 @@ test("saved content is checked on the server", () => {
   expect(linksSchema.safeParse({ email: data.profile.email, links }).success).toBe(true);
   expect(linksSchema.safeParse({ email: data.profile.email, links: [{ ...links[0], href: "javascript:alert(1)" }] }).success).toBe(false);
   expect(seoSchema.parse({ ...data.seo, url: "https://example.com/path/", imageUrl: "" })).toMatchObject({ url: "https://example.com", imageUrl: "/opengraph-image.png" });
+
+  expect(identitySchema.parse({ ...data.profile, contactText: " Hire me. " })).toMatchObject({ contactText: "Hire me." });
+  expect(identitySchema.safeParse({ ...data.profile, contactText: " " }).error?.issues[0].message).toBe("Kalimat ajakan kontak wajib diisi.");
 });
 
 test("an image is recognised by its content, not its name", () => {

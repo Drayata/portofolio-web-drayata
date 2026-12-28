@@ -11,7 +11,7 @@ export async function Contact() {
       <Reveal>
         <div className="contact-panel">
           <h2 id="contact-heading">Have an opportunity or an interesting problem? <em>Let’s talk.</em></h2>
-          <p>I’m open to internship and junior web development roles where careful frontend work and thoughtful engineering matter.</p>
+          <p>{profile.contactText}</p>
           <div className="actions">
             <a href={`mailto:${profile.email}`} className="button button-primary" data-channel="Email"><Mail size={17} aria-hidden="true" /> Email me</a>
             <CopyEmail email={profile.email} />

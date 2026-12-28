@@ -54,7 +54,7 @@ export function SiteHeader({ siteName, navigation }: SiteHeaderProps) {
         </Link>
         <div className="desktop-nav">
           {navigation.map((item) => {
-            const active = item.href === "/" ? pathname === "/" || pathname.startsWith("/projects/") : pathname === item.href;
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}

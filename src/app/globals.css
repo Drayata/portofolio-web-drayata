@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@source not "../../docs";
+@source not "../../*.md";
 
 :root {
   --bg: #fafafa;
@@ -94,7 +94,7 @@ button {
 .hero h1,
 .section-heading h2,
 .contact-panel h2,
-.project-card h3,
+.project-card :is(h2, h3),
 .case-content h2,
 .case-cta > p,
 .next-project > span {
@@ -514,7 +514,7 @@ button {
   grid-template-columns: 7fr 6fr;
   gap: 24px 48px;
 }
-.project-card h3 {
+.project-card :is(h2, h3) {
   margin-top: 8px;
   font-size: clamp(2.3rem, 4.4vw, 4rem);
   line-height: 0.98;
@@ -544,6 +544,157 @@ button {
 .project-card .button:not(.project-card-link) {
   position: relative;
   z-index: 1;
+}
+
+.work-more {
+  margin-top: 40px;
+  text-align: center;
+}
+
+/* All projects */
+.project-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.filter-field {
+  position: relative;
+  display: block;
+}
+.filter-field svg {
+  position: absolute;
+  top: 15px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.filter-field :is(input, select) {
+  width: 100%;
+  height: 48px;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  font: inherit;
+  transition: box-shadow 0.2s ease;
+}
+.filter-field :is(input, select):focus-visible {
+  border-radius: 999px;
+}
+.filter-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+/* "Clear filters" does this job; the browser's own button is blue. */
+.filter-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.filter-search {
+  flex: 1 1 300px;
+}
+.filter-search svg {
+  left: 20px;
+}
+.filter-search input {
+  padding: 0 20px 0 50px;
+}
+.filter-select {
+  flex: 0 1 260px;
+}
+.filter-select svg {
+  right: 18px;
+}
+.filter-select select {
+  padding: 0 46px 0 22px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.filter-categories {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filter-categories button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-size: 0.92rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.14s var(--ease-out);
+}
+.filter-categories button:active {
+  transform: scale(0.97);
+}
+.filter-categories button:focus-visible {
+  border-radius: 999px;
+}
+.filter-categories span {
+  margin-left: 4px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.filter-categories [aria-pressed="true"] {
+  --muted: #ababab;
+  color: var(--bg);
+  background: var(--text);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .filter-field :is(input, select):hover,
+  .filter-categories [aria-pressed="false"]:hover {
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+}
+.filter-result {
+  min-height: 44px;
+  margin-block: 20px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  color: var(--muted);
+}
+.filter-result button {
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.project-grid .project-card {
+  height: 100%;
+}
+.project-grid .project-card-body {
+  padding: 26px 18px 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.project-grid .project-card h2 {
+  font-size: clamp(1.9rem, 2.8vw, 2.6rem);
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+}
+.project-grid .project-summary {
+  font-size: 1.02rem;
 }
 
 /* Inner pages */
@@ -1072,6 +1223,7 @@ button {
     padding: 22px 14px 18px;
   }
   .project-card-body,
+  .project-grid,
   .about-grid,
   .facts,
   .skill-row,
@@ -1085,6 +1237,9 @@ button {
   }
   .page {
     padding-top: 32px;
+  }
+  .filter-select {
+    flex-basis: 100%;
   }
   .case-index {
     display: none;
